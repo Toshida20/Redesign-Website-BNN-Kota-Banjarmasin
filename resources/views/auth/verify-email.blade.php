@@ -40,18 +40,26 @@
                 <p class="verify-text-info">Kode verifikasi telah dikirim ke alamat email</p>
                 
                 @php
-                    $email = auth()->user()->email ?? '';
-                    $parts = explode('@', $email);
+                    $targetEmail = $email ?? (auth()->user()->email ?? '');
+                    $parts = explode('@', $targetEmail);
                     $name = $parts[0];
                     $domain = $parts[1] ?? '';
-                    
-                    $visibleCount = 2;
-                    if (strlen($name) > $visibleCount) {
-                        $obfuscatedName = substr($name, 0, $visibleCount) . str_repeat('*', strlen($name) - $visibleCount);
+                    $len = strlen($name);
+
+                    if ($len <= 2) {
+                        $obfuscatedName = substr($name, 0, 1) . '****';
+                    } elseif ($len <= 4) {
+                        $obfuscatedName = substr($name, 0, 1) . '****' . substr($name, -1);
+                    } elseif ($len === 5) {
+                        $obfuscatedName = substr($name, 0, 2) . '****' . substr($name, -1);
                     } else {
-                        $obfuscatedName = $name;
+                        // 3 karakter awal dan 2 karakter sebelum @ tidak disensor (contoh: Ilhamm1979@gmail.com -> Ilh****79@gmail.com)
+                        $visibleStart = substr($name, 0, 3);
+                        $visibleEnd = substr($name, -2);
+                        $obfuscatedName = $visibleStart . '****' . $visibleEnd;
                     }
-                    $obfuscatedEmail = $obfuscatedName . '@' . $domain;
+
+                    $obfuscatedEmail = $obfuscatedName . ($domain ? '@' . $domain : '');
                 @endphp
                 <div class="obfuscated-email">{{ $obfuscatedEmail }}</div>
                 
@@ -67,20 +75,24 @@
                         <input type="text" name="code[]" maxlength="1" class="code-box {{ $errors->has('code') ? 'code-box-error' : '' }}" autocomplete="off">
                     </div>
 
-                    @if ($errors->has('code'))
-                        <div class="verify-error-msg">
-                            {{ $errors->first('code') }}
-                        </div>
-                    @endif
+                    <div id="alert-container-verify">
+                        @if ($errors->has('code'))
+                            <div class="alert-error alert-visible do-shake" id="server-alert">
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                                <span>{{ $errors->first('code') }}</span>
+                            </div>
+                        @endif
 
-                    @if (session('resent'))
-                        <div class="verify-resent-msg">
-                            {{ session('resent') }}
-                        </div>
-                    @endif
+                        @if (session('resent'))
+                            <div class="verify-resent-msg" id="server-resent">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>{{ session('resent') }}</span>
+                            </div>
+                        @endif
+                    </div>
 
                     <div class="timer-container">
-                        Kode berlaku selama <span id="countdown">01:59</span>
+                        Kode berlaku selama <span id="countdown" data-expires-at="{{ $expiresAt ?? '' }}">01:59</span>
                     </div>
 
                     <button type="submit" class="btn-masuk btn-verify">Verifikasi Kode</button>

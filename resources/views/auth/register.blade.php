@@ -30,7 +30,7 @@
     <div class="split">
 
         <div class="split__right register-side-left">
-            <a href="{{ url('/login') }}" class="back-btn back-btn-dark">
+            <a href="{{ route('login') }}" class="back-btn back-btn-dark">
                 <i class="fa-solid fa-arrow-left"></i>
             </a>
 
@@ -80,11 +80,12 @@
                     <div id="alert-container">
                         @if ($errors->any())
                             <div class="alert-error alert-visible" id="server-alert">
-                                <ul style="margin: 0; padding-left: 18px; text-align: center;">
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                                <div class="alert-text-wrap">
                                     @foreach ($errors->all() as $error)
-                                        <li>{{ $error }}</li>
+                                        <span>{{ $error }}</span>@if (!$loop->last)<br>@endif
                                     @endforeach
-                                </ul>
+                                </div>
                             </div>
                         @endif
                     </div>

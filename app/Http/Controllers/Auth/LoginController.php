@@ -39,13 +39,13 @@ class LoginController extends Controller
         $user = User::where('email', $credentials['email'])->first();
 
         if (!$user || !Hash::check($credentials['password'], $user->password)) {
-            return back()->withInput($request->only('email'))->withErrors([
+            return back()->withInput($request->only('email', 'password'))->withErrors([
                 'email' => 'Email atau password salah. Silakan coba lagi.',
             ]);
         }
 
         if (!$user->is_active) {
-            return back()->withInput($request->only('email'))->withErrors([
+            return back()->withInput($request->only('email', 'password'))->withErrors([
                 'email' => 'Akun Anda sedang dinonaktifkan. Silakan hubungi admin.',
             ]);
         }
@@ -62,11 +62,13 @@ class LoginController extends Controller
         Auth::login($user, $remember);
         $request->session()->regenerate();
 
-        if ($user->role_id == 2) {
+        $roleName = strtolower($user->role->name ?? '');
+
+        if ($roleName === 'admin') {
             return redirect()->route('admin.dashboard');
-        } elseif ($user->role_id == 3) {
+        } elseif ($roleName === 'editor') {
             return redirect()->route('editor.dashboard');
-        } elseif ($user->role_id == 4) {
+        } elseif ($roleName === 'author') {
             return redirect()->route('author.dashboard');
         }
 

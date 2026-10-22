@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\User;
 use App\Services\OtpService;
 use Illuminate\Http\Request;
@@ -39,17 +40,22 @@ class RegisterController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
-        $user = User::create([
-            'role_id'   => 1,
-            'name'      => $request->name,
-            'email'     => $request->email,
-            'password'  => Hash::make($request->password),
-            'is_active' => true,
+        $code = $this->otpService->generateOtp();
+        $userRole = Role::firstOrCreate(['name' => 'user']);
+
+        session([
+            'pending_registration' => [
+                'role_id'        => $userRole->id,
+                'name'           => $request->name,
+                'email'          => $request->email,
+                'password'       => Hash::make($request->password),
+                'is_active'      => true,
+                'otp'            => $code,
+                'otp_expires_at' => now()->addMinutes(2)->timestamp,
+            ],
         ]);
 
-        Auth::login($user);
-
-        $this->otpService->generateAndSend($user->id, $user->email);
+        $this->otpService->sendOtpMail($request->email, $code);
 
         return redirect()->route('email.verify')->with('status', 'Pendaftaran berhasil! Kode verifikasi telah dikirimkan ke email Anda.');
     }

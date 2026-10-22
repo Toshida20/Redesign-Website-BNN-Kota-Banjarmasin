@@ -3,10 +3,8 @@
 @section('title', 'Laporan LHKPN BNN Kota Banjarmasin')
 
 @section('content')
-<div class="container mt-5 mb-5" style="padding-top: 15px;">
+<div class="container mt-5 mb-5" style="padding-top: 110px;">
     
-    @include('layouts.main.navigation-bar.main-media-social')
-
     @php
         $currentArticle = [
             'title' => 'Jumlah, Jenis, Dan Gambaran Umum Pelanggaran Yang Dilaporkan Oleh Masyarakat Serta Laporan Penindakannya',
@@ -147,8 +145,8 @@
         ];
     @endphp
 
-    <div class="text-center mt-4 mb-4">
-        <div class="article-tags mb-3">
+    <div class="text-center mt-5 mb-4">
+        <div class="article-tags">
             @foreach($currentArticle['tags'] as $tag)
                 <span class="article-tag">{{ $tag }}</span>
             @endforeach
@@ -156,7 +154,9 @@
             
         <h2 class="article-title px-md-4">{{ $currentArticle['title'] }}</h2>
         <div class="article-meta">
-            Oleh {{ $currentArticle['author'] }} &nbsp;&nbsp;&nbsp; {{ $currentArticle['date'] }}
+            <span class="meta-author">Oleh {{ $currentArticle['author'] }}</span>
+            <span class="meta-separator">|</span>
+            <span class="meta-date">{{ $currentArticle['date'] }}</span>
         </div>
     </div>
 

@@ -88,11 +88,19 @@ class ForgotPasswordController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
-            return redirect()->route('login')->with('status', 'Kata sandi Anda berhasil diperbarui! Silakan masuk dengan kata sandi baru.');
+            return redirect()->route('password.reset.success');
         }
 
         return back()->withInput($request->only('email'))->withErrors([
             'email' => __($status),
         ]);
+    }
+
+    /**
+     * Tampilkan halaman notifikasi sukses reset password dengan animasi centang.
+     */
+    public function showResetSuccess()
+    {
+        return view('auth.reset-password-success');
     }
 }

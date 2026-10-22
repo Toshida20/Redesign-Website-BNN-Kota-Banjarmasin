@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\backoffice\BackofficeAuthController;
 use App\Http\Controllers\User\ProfileController;
+use App\Http\Controllers\BeritaController;
 
 /* Halaman Public */
 Route::get('/', function () {
@@ -21,13 +22,20 @@ Route::get('/kepala-bnn-k-dari-masa-ke-masa', function () {
     return view('layouts.organisasi.kepala-bnnk.kepala-bnnk');
 });
 
-Route::get('/berita-utama', function () {
-    return view('berita-utama');
-})->name('berita.utama');
-
-Route::get('/berita-kegiatan', function () {
-    return view('berita-kegiatan');
+// Berita Satker
+Route::prefix('berita/satker')->name('berita.satker.')->group(function () {
+    Route::get('/kassubag-umum', [BeritaController::class, 'showSatkerCategory'])->defaults('slug', 'kassubag-umum')->name('kassubag-umum');
+    Route::get('/dayamas', [BeritaController::class, 'showSatkerCategory'])->defaults('slug', 'dayamas')->name('dayamas');
+    Route::get('/rehab', [BeritaController::class, 'showSatkerCategory'])->defaults('slug', 'rehab')->name('rehab');
+    Route::get('/berantas', [BeritaController::class, 'showSatkerCategory'])->defaults('slug', 'berantas')->name('berantas');
+    Route::get('/utama', [BeritaController::class, 'showSatkerCategory'])->defaults('slug', 'utama')->name('utama');
+    Route::get('/kegiatan', [BeritaController::class, 'showSatkerCategory'])->defaults('slug', 'kegiatan')->name('kegiatan');
+    Route::get('/{slug}', [BeritaController::class, 'showSatkerCategory'])->name('show');
 });
+
+// Alias rute lama untuk backward-compatibility
+Route::get('/berita-utama', fn() => redirect()->route('berita.satker.utama'))->name('berita.utama');
+Route::get('/berita-kegiatan', fn() => redirect()->route('berita.satker.kegiatan'))->name('berita.kegiatan');
 
 Route::get('/foto', function () {
     return view('foto');
@@ -103,16 +111,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
     Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
     Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.update');
+    Route::get('/reset-password-success', [ForgotPasswordController::class, 'showResetSuccess'])->name('password.reset.success');
 });
 
 // Logout
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/email/verify', [EmailVerificationController::class, 'show'])->name('email.verify');
-    Route::post('/email/verify-code', [EmailVerificationController::class, 'verify'])->name('email.verify.code');
-    Route::post('/email/resend-otp', [EmailVerificationController::class, 'resend'])->name('email.resend.otp');
-});
+// Verifikasi Email (bisa diakses user yang baru mendaftar atau yang sudah login tapi belum terverifikasi)
+Route::get('/email/verify', [EmailVerificationController::class, 'show'])->name('email.verify');
+Route::post('/email/verify-code', [EmailVerificationController::class, 'verify'])->name('email.verify.code');
+Route::post('/email/resend-otp', [EmailVerificationController::class, 'resend'])->name('email.resend.otp');
 
 Route::get('/verify-success', function () {
     return view('auth.verify-success');
@@ -130,24 +138,26 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
 });
 
 
-/* LOGIN BACKOFFICE INTERNAL (Admin, Editor, Author - Tanpa Link di Navbar) 
-Akses via URL: domain.com/backoffice/login */
+/* LOGIN STAFF INTERNAL (Admin, Editor, Author)
+Akses via URL: /masuk */
 
-Route::prefix('backoffice')->name('backoffice.')->group(function () {
-    Route::middleware('guest')->group(function () {
-        Route::get('/login', function () {
-            return view('backoffice.auth.login');
-        })->name('login');
-        // Route::post('/login', [BackofficeAuthController::class, 'login'])->name('login.submit');
-    });
+Route::middleware('guest')->group(function () {
+    Route::get('/masuk', [BackofficeAuthController::class, 'showLoginForm'])->name('masuk');
+    Route::post('/masuk', [BackofficeAuthController::class, 'login'])->name('masuk.submit');
 });
+
+Route::post('/masuk/logout', [BackofficeAuthController::class, 'logout'])->name('masuk.logout')->middleware('auth');
+
+// Alias redirect jika staf mengakses URL lama / alternatif
+Route::redirect('/masuk.php', '/masuk');
+Route::redirect('/backoffice/login', '/masuk');
+Route::redirect('/backoffice', '/masuk');
 
 // Role Author (Menulis & Mengelola Berita)
 Route::middleware(['auth', 'role:author,admin'])->prefix('author')->name('author.')->group(function () {
     Route::get('/dashboard', function () {
-        return view('author.dashboard');
+        return view('admin.dashboard');
     })->name('dashboard');
-    // Route::resource('articles', App\Http\Controllers\Author\ArticleController::class);
 });
 
 // Role Editor (Hanya LHKPN & PPID)
@@ -157,11 +167,19 @@ Route::middleware(['auth', 'role:editor,admin'])->prefix('editor')->name('editor
     Route::resource('ppid', App\Http\Controllers\Editor\PpidManageController::class);
 });
 
-// Role Admin (User, Pegawai Divisi, Landing Poster, & Laporan)
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+// Role Admin (User, Pegawai Divisi, Landing Poster, dll)
+// Diizinkan juga untuk role editor dan author agar halaman staff bisa dicoba bersamaan
+Route::middleware(['auth', 'role:admin,editor,author'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
     Route::resource('users', App\Http\Controllers\Admin\UserManageController::class);
     Route::resource('pegawai', App\Http\Controllers\Admin\PegawaiController::class);
     Route::resource('landing-poster', App\Http\Controllers\Admin\LandingPosterController::class);
 
+    // Statistik Unggahan: Berita Satuan Kerja & LHKPN
+    Route::get('/statistik/berita', [App\Http\Controllers\Admin\StatisticController::class, 'berita'])->name('statistik.berita');
+    Route::get('/statistik/berita/{article}/tanggapan', [App\Http\Controllers\Admin\StatisticController::class, 'tanggapan'])->name('statistik.berita.tanggapan');
+    Route::delete('/statistik/tanggapan/{comment}', [App\Http\Controllers\Admin\StatisticController::class, 'destroyComment'])->name('statistik.tanggapan.destroy');
+    Route::delete('/statistik/berita/{article}', [App\Http\Controllers\Admin\StatisticController::class, 'destroyBerita'])->name('statistik.berita.destroy');
+    Route::get('/statistik/lhkpn', [App\Http\Controllers\Admin\StatisticController::class, 'lhkpn'])->name('statistik.lhkpn');
+    Route::delete('/statistik/lhkpn/{lhkpn}', [App\Http\Controllers\Admin\StatisticController::class, 'destroyLhkpn'])->name('statistik.lhkpn.destroy');
 });

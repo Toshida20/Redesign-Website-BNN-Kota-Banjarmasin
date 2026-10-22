@@ -75,16 +75,16 @@
                         <input type="hidden" id="cameraAvatarData" name="avatar_data" value="">
 
                         <label class="field-label">Nama Pengguna</label>
-                        <div class="input-box">
-                            <span class="input-icon">
+                        <div class="input-wrap">
+                            <span class="icon">
                                 <i class="fa-solid fa-user"></i>
                             </span>
                             <input type="text" name="name" id="userNameInput" value="{{ old('name', $user->name) }}" placeholder="Nama Pengguna" required>
                         </div>
 
                         <label class="field-label">Email</label>
-                        <div class="input-box input-disabled">
-                            <span class="input-icon">
+                        <div class="input-wrap input-disabled">
+                            <span class="icon">
                                 <i class="fa-solid fa-envelope"></i>
                             </span>
                             <input type="email" value="{{ $user->email }}" disabled readonly title="Email tidak dapat diubah">
@@ -92,8 +92,8 @@
 
                         <label class="field-label">Password</label>
                         <div class="password-row-group">
-                            <div class="input-box input-disabled">
-                                <span class="input-icon">
+                            <div class="input-wrap input-disabled">
+                                <span class="icon">
                                     <i class="fa-solid fa-lock"></i>
                                 </span>
                                 <input type="text" value="************" disabled readonly style="letter-spacing: 2px;">
@@ -101,9 +101,9 @@
                             <button type="button" class="btn-outline-ubah" id="btnFlipToReset">Ubah</button>
                         </div>
 
-                        <div id="profileAlert" class="alert-box"></div>
+                        <div id="profileAlert"></div>
 
-                        <button type="button" class="btn-blue-submit" id="btnPromptSave">Simpan</button>
+                        <button type="button" class="btn-masuk btn-profile-save" id="btnPromptSave">Simpan</button>
                     </form>
                 </div>
 
@@ -116,45 +116,51 @@
                         </button>
                     </div>
 
-                    <form id="passwordForm" action="{{ route('user.profile.password') }}" method="POST">
+                    <form id="passwordForm" action="{{ route('user.profile.password') }}" method="POST" autocomplete="off">
                         @csrf
 
+                        <!-- 1. Password saat ini -->
                         <label class="field-label">Password saat ini</label>
-                        <div class="input-box">
-                            <span class="input-icon">
+                        <div class="input-wrap">
+                            <span class="icon">
                                 <i class="fa-solid fa-lock"></i>
                             </span>
-                            <input type="password" name="current_password" id="current_password" placeholder="Masukkan password saat ini" required>
-                            <button type="button" class="eye-toggle-btn" title="Lihat password">
+                            <input type="password" name="current_password" id="current_password" placeholder="Masukkan password saat ini">
+                            <button type="button" class="eye-btn" title="Tampilkan/Sembunyikan Sandi" tabindex="-1">
                                 <i class="fa-solid fa-eye"></i>
                             </button>
                         </div>
 
+                        <!-- 2. Password baru -->
                         <label class="field-label">Password baru</label>
-                        <div class="input-box">
-                            <span class="input-icon">
+                        <div class="input-wrap">
+                            <span class="icon">
                                 <i class="fa-solid fa-lock"></i>
                             </span>
-                            <input type="password" name="password" id="new_password" placeholder="Minimal 8 karakter" required>
-                            <button type="button" class="eye-toggle-btn" title="Lihat password">
+                            <input type="password" name="password" id="new_password" placeholder="Minimal 8 karakter">
+                            <button type="button" class="eye-btn" title="Tampilkan/Sembunyikan Sandi" tabindex="-1">
                                 <i class="fa-solid fa-eye"></i>
                             </button>
                         </div>
 
+                        <!-- 3. Konfirmasi password baru -->
                         <label class="field-label">Konfirmasi password baru</label>
-                        <div class="input-box">
-                            <span class="input-icon">
+                        <div class="input-wrap">
+                            <span class="icon">
                                 <i class="fa-solid fa-lock"></i>
                             </span>
-                            <input type="password" name="password_confirmation" id="password_confirmation" placeholder="Ulangi password baru" required>
-                            <button type="button" class="eye-toggle-btn" title="Lihat password">
+                            <input type="password" name="password_confirmation" id="password_confirmation" placeholder="Ulangi password baru">
+                            <button type="button" class="eye-btn" title="Tampilkan/Sembunyikan Sandi" tabindex="-1">
                                 <i class="fa-solid fa-eye"></i>
                             </button>
                         </div>
 
-                        <div id="passwordAlert" class="alert-box"></div>
+                        <!-- Posisi Alert: Tepat di bawah kolom konfirmasi & di atas tombol Reset Password -->
+                        <div id="passwordAlertContainer">
+                            <div id="passwordAlert"></div>
+                        </div>
 
-                        <button type="submit" class="btn-blue-reset-submit" id="btnSubmitReset">Reset Password</button>
+                        <button type="submit" class="btn-masuk btn-reset-submit" id="btnSubmitReset">Reset Password</button>
                     </form>
                 </div>
 

@@ -38,21 +38,14 @@
                     <p style="font-size: 13px; color: #666; margin-top: 5px;">Silakan buat kata sandi baru untuk akun Anda.</p>
                 </div>
 
-                <form method="POST" autocomplete="off" action="{{ route('password.update') }}">
+                <form method="POST" autocomplete="off" action="{{ route('password.update') }}" id="resetPasswordForm">
                     @csrf
 
-                    {{-- Token Reset Password dari Link Email --}}
+                    {{-- Token & Email Hidden Input --}}
                     <input type="hidden" name="token" value="{{ $token }}">
+                    <input type="hidden" name="email" value="{{ old('email', $email) }}">
 
-                    <label class="field-label">Alamat Email</label>
-                    <div class="input-wrap {{ $errors->has('email') ? 'input-error' : '' }}">
-                        <span class="icon">
-                            <i class="fa-solid fa-envelope"></i>
-                        </span>
-                        <input type="email" name="email" value="{{ old('email', $email) }}" readonly required style="background-color: #f1f5f9; cursor: not-allowed;">
-                    </div>
-
-                    <label class="field-label" style="margin-top: 10px;">Kata Sandi Baru</label>
+                    <label class="field-label">Kata Sandi Baru</label>
                     <div class="input-wrap {{ $errors->has('password') ? 'input-error' : '' }}">
                         <span class="icon">
                             <i class="fa-solid fa-lock"></i>
@@ -77,17 +70,19 @@
                     <div id="alert-container">
                         @if (session('status'))
                             <div class="alert-success alert-visible" id="success-alert">
-                                {{ session('status') }}
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>{{ session('status') }}</span>
                             </div>
                         @endif
                         @if ($errors->any())
                             <div class="alert-error alert-visible" id="server-alert">
-                                {{ $errors->first() }}
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                                <span>{{ $errors->first() }}</span>
                             </div>
                         @endif
                     </div>
 
-                    <button type="submit" class="btn-masuk" style="margin-top: 18px;">Simpan Sandi Baru</button>
+                    <button type="submit" class="btn-masuk" style="margin-top: 18px;">Reset Password</button>
 
                     <div class="register-link" style="margin-top: 18px;">
                         <a href="{{ route('login') }}">Batal dan Kembali ke Login</a>

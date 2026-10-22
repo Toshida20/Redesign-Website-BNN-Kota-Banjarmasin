@@ -26,6 +26,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'avatar',
         'is_active',
+        'email_verified_at',
     ];
 
     /**
@@ -57,5 +58,37 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Memeriksa apakah akun merupakan staf internal (Admin, Editor, Author).
+     */
+    public function isStaff(): bool
+    {
+        return in_array(strtolower($this->role?->name ?? ''), ['admin', 'editor', 'author'], true);
+    }
+
+    /**
+     * Memeriksa apakah akun merupakan akun user publik.
+     */
+    public function isPublicUser(): bool
+    {
+        return strtolower($this->role?->name ?? '') === 'user';
+    }
+
+    /**
+     * Kirim notifikasi reset kata sandi menggunakan Mailable kustom BNN.
+     *
+     * @param string $token
+     * @return void
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $url = route('password.reset', [
+            'token' => $token,
+            'email' => $this->getEmailForPasswordReset(),
+        ]);
+
+        \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\ResetPasswordMail($url));
     }
 }

@@ -57,7 +57,7 @@
             </div>
 
             <div class="nav-item-dropdown">
-                <a href="#" class="menu-nav-2 {{ request()->is('berita') ? 'active' : '' }}">
+                <a href="#" class="menu-nav-2 {{ request()->is('berita*') ? 'active' : '' }}">
                     <span>BERITA</span>
                 </a>
                 <div class="dropdown-content">
@@ -67,12 +67,12 @@
                             <img id="icon-dropdown" src="{{ asset('images/assets/public/button/right-arrow-white.png') }}" width="10" height="10">
                         </a>
                         <div class="dropdown-content-2">
-                            <a href="#">Kassubag Umum</a>
-                            <a href="#">Katim Bidang Pencegahan dan Pemberdayaan Masyarakat</a>
-                            <a href="#">Katim Bidang Rehabilitasi</a>
-                            <a href="#">Katim Bidang Pemberantasan</a>
-                            <a href="{{ url('/berita-utama') }}">Berita Utama</a>
-                            <a href="{{ url('/berita-kegiatan') }}">Berita Kegiatan</a>
+                            <a href="{{ route('berita.satker.kassubag-umum') }}">Kassubag Umum</a>
+                            <a href="{{ route('berita.satker.dayamas') }}">Katim Bidang Pencegahan dan Pemberdayaan Masyarakat</a>
+                            <a href="{{ route('berita.satker.rehab') }}">Katim Bidang Rehabilitasi</a>
+                            <a href="{{ route('berita.satker.berantas') }}">Katim Bidang Pemberantasan</a>
+                            <a href="{{ route('berita.satker.utama') }}">Berita Utama</a>
+                            <a href="{{ route('berita.satker.kegiatan') }}">Berita Kegiatan</a>
                         </div>
                     </div>
                     <a href="{{ url('/foto') }}">Foto</a>

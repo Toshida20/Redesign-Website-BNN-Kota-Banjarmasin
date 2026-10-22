@@ -81,7 +81,7 @@
                             <span class="icon">
                                 <i class="fa-solid fa-lock"></i>
                             </span>
-                            <input type="password" id="password" name="password" autocomplete="old-password" placeholder="Masukkan password anda">
+                            <input type="password" id="password" name="password" autocomplete="old-password" placeholder="Masukkan password anda" value="{{ old('password') }}">
                             <button type="button" class="eye-btn" id="togglePassword">
                                 <i class="fa-solid fa-eye"></i>
                             </button>
@@ -90,12 +90,14 @@
                         <div id="alert-container">
                             @if (session('status'))
                                 <div class="alert-success alert-visible" id="success-alert">
-                                    {{ session('status') }}
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span>{{ session('status') }}</span>
                                 </div>
                             @endif
                             @if ($errors->any() && !$isRegisterMode)
                                 <div class="alert-error alert-visible" id="server-alert">
-                                    Email atau password salah. Silakan coba lagi.
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                    <span>Email atau password salah. Silakan coba lagi.</span>
                                 </div>
                             @endif
                         </div>
@@ -119,23 +121,23 @@
                         @csrf
 
                         <label class="field-label">Nama Pengguna</label>
-                        <div class="input-wrap {{ $errors->has('name') ? 'input-error' : '' }}">
+                        <div class="input-wrap {{ $isRegisterMode && $errors->has('name') ? 'input-error' : '' }}">
                             <span class="icon">
                                 <i class="fa-solid fa-user"></i>
                             </span>
-                            <input type="text" name="name" placeholder="Masukkan Nama Pengguna anda" value="{{ old('name') }}">
+                            <input type="text" name="name" placeholder="Masukkan Nama Pengguna anda" value="{{ $isRegisterMode ? old('name') : '' }}">
                         </div>
 
                         <label class="field-label">Email</label>
-                        <div class="input-wrap {{ $errors->has('email') ? 'input-error' : '' }}">
+                        <div class="input-wrap {{ $isRegisterMode && $errors->has('email') ? 'input-error' : '' }}">
                             <span class="icon">
                                 <i class="fa-solid fa-envelope"></i>
                             </span>
-                            <input type="email" name="email" autocomplete="off" placeholder="Masukkan Email anda" value="{{ old('email') }}">
+                            <input type="email" name="email" autocomplete="off" placeholder="Masukkan Email anda" value="{{ $isRegisterMode ? old('email') : '' }}">
                         </div>
 
                         <label class="field-label">Password</label>
-                        <div class="input-wrap {{ $errors->has('password') ? 'input-error' : '' }}">
+                        <div class="input-wrap {{ $isRegisterMode && $errors->has('password') ? 'input-error' : '' }}">
                             <span class="icon">
                                 <i class="fa-solid fa-lock"></i>
                             </span>
@@ -146,7 +148,7 @@
                         </div>
 
                         <label class="field-label">Konfirmasi Password</label>
-                        <div class="input-wrap {{ $errors->has('password_confirmation') ? 'input-error' : '' }}">
+                        <div class="input-wrap {{ $isRegisterMode && $errors->has('password_confirmation') ? 'input-error' : '' }}">
                             <span class="icon">
                                 <i class="fa-solid fa-lock"></i>
                             </span>
@@ -159,11 +161,12 @@
                         <div id="alert-container-reg">
                             @if ($errors->any() && $isRegisterMode)
                                 <div class="alert-error alert-visible" id="server-alert-reg">
-                                    <ul style="margin: 0; padding-left: 18px; text-align: center;">
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                    <div class="alert-text-wrap">
                                         @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
+                                            <span>{{ $error }}</span>@if (!$loop->last)<br>@endif
                                         @endforeach
-                                    </ul>
+                                    </div>
                                 </div>
                             @endif
                         </div>

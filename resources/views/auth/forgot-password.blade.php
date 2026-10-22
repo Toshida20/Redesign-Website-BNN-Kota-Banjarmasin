@@ -37,7 +37,7 @@
                     <p style="font-size: 13px; color: #666; margin-top: 10px; line-height: 1.5;">Masukkan email akun Anda. Kami akan mengirimkan link tautan untuk mengatur ulang kata sandi.</p>
                 </div>
 
-                <form method="POST" autocomplete="off" action="{{ route('password.email') }}">
+                <form method="POST" autocomplete="off" action="{{ route('password.email') }}" id="forgotPasswordForm">
                     @csrf
 
                     <label class="field-label">Alamat Email</label>
@@ -51,12 +51,14 @@
                     <div id="alert-container">
                         @if (session('status'))
                             <div class="alert-success alert-visible" id="success-alert">
-                                {{ session('status') }}
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>{{ session('status') }}</span>
                             </div>
                         @endif
                         @if ($errors->any())
                             <div class="alert-error alert-visible" id="server-alert">
-                                {{ $errors->first() }}
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                                <span>{{ $errors->first() }}</span>
                             </div>
                         @endif
                     </div>

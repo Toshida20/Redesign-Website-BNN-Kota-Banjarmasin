@@ -581,9 +581,7 @@ document.querySelectorAll('.input-wrap.input-error input').forEach(function(inpu
     });
 });
 
-// ========================================================
 // ANIMASI SPLIT TRANSISI 5-FRAME (LOGIN <-> REGISTER)
-// ========================================================
 document.addEventListener('DOMContentLoaded', function () {
     const container = document.getElementById('authSplitContainer');
     if (!container) return;
@@ -600,15 +598,10 @@ document.addEventListener('DOMContentLoaded', function () {
     function transitionToRegister() {
         if (isTransitioning) return;
         isTransitioning = true;
-
-        // FRAME 1 -> FRAME 2:
-        // Layer 3 mulai meluncur ke kiri, disusul Layer 2 & 1, Gedung BNN bergerak ke kanan
+        
         container.classList.remove('animating-to-login', 'mode-login');
         container.classList.add('animating-to-register');
 
-        // FRAME 3: Pada ~360ms saat Layer 3 tiba di bawah tombol back di kiri:
-        // - Tombol kembali menjadi hitam
-        // - Isi card bertransisi dari Login Form ke Register Form
         setTimeout(function () {
             if (backBtn) {
                 backBtn.classList.add('back-btn-dark');
@@ -624,6 +617,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     loginCard.classList.remove('morph-out');
                 }
                 if (registerCard) {
+                    const regForm = registerCard.querySelector('form');
+                    if (regForm) {
+                        regForm.reset();
+                        regForm.querySelectorAll('.input-wrap.input-error').forEach(wrap => wrap.classList.remove('input-error'));
+                        regForm.querySelectorAll('.field-label.label-error').forEach(label => label.classList.remove('label-error'));
+                        regForm.querySelectorAll('.do-shake').forEach(el => el.classList.remove('do-shake'));
+                        const regAlert = registerCard.querySelector('.alert-error');
+                        if (regAlert) regAlert.remove();
+                        registerCard.classList.remove('has-error');
+                    }
                     registerCard.style.display = 'block';
                     registerCard.classList.add('morph-in');
                     setTimeout(function () {
@@ -633,7 +636,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 180);
         }, 360);
 
-        // FRAME 4 -> FRAME 5: Pada ~1050ms, Layer 1 tiba di kiri, layer 2 & 3 menutup di bawahnya
         setTimeout(function () {
             container.classList.remove('animating-to-register');
             container.classList.add('mode-register');
@@ -650,11 +652,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (isTransitioning) return;
         isTransitioning = true;
 
-        // FRAME 5 -> FRAME 1 (REVERSE):
         container.classList.remove('animating-to-register', 'mode-register');
         container.classList.add('animating-to-login');
 
-        // FRAME 3 REVERSE:
         setTimeout(function () {
             if (backBtn) {
                 backBtn.classList.remove('back-btn-dark');
@@ -715,64 +715,143 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-//Logika alert login page
 document.addEventListener('DOMContentLoaded', function () {
-    const loginCard = document.querySelector('.login-card');
-    const alertContainer = document.getElementById('alert-container');
-    const loginForm = document.querySelector('.login-card form');
-    if (!loginCard || !loginForm) return;
+    const loginCards = document.querySelectorAll('.login-card');
+    if (!loginCards.length) return;
 
-    // Fungsi untuk menghilangkan alert setelah 5 detik
-    function autoDismissAlert(alertEl) {
-        setTimeout(function () {
-            alertEl.classList.remove('alert-visible');
-            alertEl.classList.add('alert-hiding');
+    loginCards.forEach(function (loginCard) {
+        const loginForm = loginCard.querySelector('form');
+        const alertContainer = loginCard.querySelector('#alert-container') || document.getElementById('alert-container');
+        if (!loginForm) return;
 
-            alertEl.addEventListener('transitionend', function () {
-                alertEl.remove();
+        function autoDismissAlert(alertEl) {
+            if (loginCard.alertTimeout) {
+                clearTimeout(loginCard.alertTimeout);
+            }
+            loginCard.alertTimeout = setTimeout(function () {
+                alertEl.classList.remove('alert-visible');
+                alertEl.classList.add('alert-hiding');
+
+                alertEl.addEventListener('transitionend', function () {
+                    alertEl.remove();
+
+                    loginCard.classList.remove('has-error');
+                    loginCard.querySelectorAll('.input-wrap.input-error').forEach(function (wrap) {
+                        wrap.classList.remove('input-error', 'do-shake');
+                    });
+                }, { once: true });
+            }, 5000);
+        }
+
+        const serverAlert = loginCard.querySelector('#server-alert');
+        if (serverAlert) {
+            autoDismissAlert(serverAlert);
+        }
+
+        // Hapus input-error saat user klik/fokus ke input
+        loginCard.addEventListener('focusin', function (e) {
+            const input = e.target;
+            const wrap = input.closest('.input-wrap');
+            if (wrap && wrap.classList.contains('input-error')) {
+                wrap.classList.remove('input-error', 'do-shake');
+            }
+        });
+
+        loginForm.addEventListener('submit', function (e) {
+            const isForgotPassword = loginForm.id === 'forgotPasswordForm' || (loginForm.action && loginForm.action.includes('forgot-password'));
+            const isResetPassword = loginForm.id === 'resetPasswordForm' || (loginForm.action && loginForm.action.includes('reset-password'));
+
+            function showAlert(message, errorInputs) {
+                e.preventDefault();
+
+                if (alertContainer) {
+                    const existingAlert = alertContainer.querySelector('.alert-error');
+                    if (existingAlert) {
+                        existingAlert.remove();
+                    }
+                }
+
+                const newAlert = document.createElement('div');
+                newAlert.className = 'alert-error';
+                newAlert.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> <span>' + message + '</span>';
+                if (alertContainer) {
+                    alertContainer.appendChild(newAlert);
+                }
 
                 loginCard.classList.remove('has-error');
-                loginCard.querySelectorAll('.input-wrap.input-error').forEach(function (wrap) {
-                    wrap.classList.remove('input-error');
+                loginCard.querySelectorAll('.do-shake').forEach(el => el.classList.remove('do-shake'));
+                void loginCard.offsetWidth;
+
+                loginCard.classList.add('has-error');
+
+                errorInputs.forEach(input => {
+                    if (input) {
+                        const wrap = input.closest('.input-wrap');
+                        if (wrap) wrap.classList.add('input-error', 'do-shake');
+                    }
                 });
-            }, { once: true });
-        }, 5000);
-    }
 
-    var serverAlert = document.getElementById('server-alert');
-    if (serverAlert) {
-        autoDismissAlert(serverAlert);
-    }
+                void newAlert.offsetWidth;
+                newAlert.classList.add('alert-visible', 'do-shake');
 
-    loginForm.addEventListener('submit', function (e) {
-        var emailInput = loginForm.querySelector('input[name="email"]');
-        var passwordInput = loginForm.querySelector('input[name="password"]');
-        var emailVal = emailInput ? emailInput.value.trim() : '';
-        var passwordVal = passwordInput ? passwordInput.value.trim() : '';
-
-        if (emailVal === '' && passwordVal === '') {
-            e.preventDefault();
-
-            var existingAlert = alertContainer ? alertContainer.querySelector('.alert-error') : null;
-            if (existingAlert) {
-                existingAlert.remove();
+                autoDismissAlert(newAlert);
             }
 
-            var newAlert = document.createElement('div');
-            newAlert.className = 'alert-error';
-            newAlert.textContent = 'Isi email dan password untuk melanjutkan.';
-            if (alertContainer) alertContainer.appendChild(newAlert);
+            if (isForgotPassword) {
+                const emailInput = loginForm.querySelector('input[name="email"]');
+                const emailVal = emailInput ? emailInput.value.trim() : '';
+                if (emailVal === '') {
+                    showAlert('Alamat email wajib diisi.', [emailInput]);
+                }
+                return;
+            }
 
-            loginCard.classList.add('has-error');
+            if (isResetPassword) {
+                const passwordInput = loginForm.querySelector('input[name="password"]');
+                const confirmInput = loginForm.querySelector('input[name="password_confirmation"]');
+                const passwordVal = passwordInput ? passwordInput.value.trim() : '';
+                const confirmVal = confirmInput ? confirmInput.value.trim() : '';
 
-            if (emailInput) emailInput.closest('.input-wrap').classList.add('input-error');
-            if (passwordInput) passwordInput.closest('.input-wrap').classList.add('input-error');
+                if (passwordVal === '' && confirmVal === '') {
+                    showAlert('Kata sandi baru dan konfirmasi kata sandi wajib diisi.', [passwordInput, confirmInput]);
+                } else if (passwordVal === '') {
+                    showAlert('Kata sandi baru wajib diisi.', [passwordInput]);
+                } else if (passwordVal.length < 8) {
+                    showAlert('Kata sandi baru minimal 8 karakter.', [passwordInput]);
+                } else if (confirmVal === '') {
+                    showAlert('Konfirmasi kata sandi baru wajib diisi.', [confirmInput]);
+                } else if (passwordVal !== confirmVal) {
+                    showAlert('Konfirmasi kata sandi tidak cocok.', [confirmInput]);
+                }
+                return;
+            }
 
-            void newAlert.offsetWidth;
-            newAlert.classList.add('alert-visible');
+            // Standard Login Form
+            const loginInput = loginForm.querySelector('input[name="login"], input[name="email"]');
+            const passwordInput = loginForm.querySelector('input[name="password"]');
+            const loginVal = loginInput ? loginInput.value.trim() : '';
+            const passwordVal = passwordInput ? passwordInput.value.trim() : '';
 
-            autoDismissAlert(newAlert);
-        }
+            if (loginVal === '' || passwordVal === '') {
+                let message = '';
+                const isStaff = !!loginForm.querySelector('input[name="login"]');
+                const errInputs = [];
+
+                if (loginVal === '' && passwordVal === '') {
+                    message = isStaff ? 'Nama pengguna/email dan kata sandi wajib diisi.' : 'Isi email dan password untuk melanjutkan.';
+                    if (loginInput) errInputs.push(loginInput);
+                    if (passwordInput) errInputs.push(passwordInput);
+                } else if (loginVal === '') {
+                    message = isStaff ? 'Nama pengguna atau alamat email wajib diisi.' : 'Alamat email wajib diisi.';
+                    if (loginInput) errInputs.push(loginInput);
+                } else {
+                    message = 'Kata sandi wajib diisi.';
+                    if (passwordInput) errInputs.push(passwordInput);
+                }
+
+                showAlert(message, errInputs);
+            }
+        });
     });
 });
 
@@ -874,7 +953,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 alertContainer.appendChild(alertEl);
             }
 
-            alertEl.textContent = errorMessage;
+            alertEl.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> <span>' + errorMessage + '</span>';
 
             // Reset error state dan animasi
             registerCard.querySelectorAll('.do-shake').forEach(el => el.classList.remove('do-shake'));
@@ -910,6 +989,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // Logika Input OTP & Timer (Email Verification)
 document.addEventListener('DOMContentLoaded', function() {
     const codeBoxes = document.querySelectorAll('.code-box');
+    const verifyForm = document.getElementById('verifyForm');
     
     if (codeBoxes.length > 0) {
         codeBoxes.forEach((box, index) => {
@@ -921,9 +1001,14 @@ document.addEventListener('DOMContentLoaded', function() {
             });
 
             box.addEventListener('input', (e) => {
+                box.classList.remove('code-box-error', 'do-shake');
                 if (box.value !== '' && index < codeBoxes.length - 1) {
                     codeBoxes[index + 1].focus();
                 }
+            });
+
+            box.addEventListener('focus', () => {
+                box.classList.remove('code-box-error', 'do-shake');
             });
 
             box.addEventListener('keydown', (e) => {
@@ -942,6 +1027,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     for (let i = 0; i < codeBoxes.length; i++) {
                         if (pasteArray[i]) {
                             codeBoxes[i].value = pasteArray[i];
+                            codeBoxes[i].classList.remove('code-box-error', 'do-shake');
 
                             if(i === pasteArray.length - 1 || i === codeBoxes.length - 1) {
                                 codeBoxes[i].focus();
@@ -953,25 +1039,114 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    if (verifyForm) {
+        let verifyAlertTimeout = null;
+
+        function autoDismissVerifyAlert(alertEl) {
+            if (verifyAlertTimeout) {
+                clearTimeout(verifyAlertTimeout);
+            }
+            verifyAlertTimeout = setTimeout(function () {
+                alertEl.classList.remove('alert-visible');
+                alertEl.classList.add('alert-hiding');
+
+                alertEl.addEventListener('transitionend', function () {
+                    alertEl.remove();
+                    verifyForm.querySelectorAll('.code-box.code-box-error').forEach(function (box) {
+                        box.classList.remove('code-box-error');
+                    });
+                    verifyForm.querySelectorAll('.do-shake').forEach(function (el) {
+                        el.classList.remove('do-shake');
+                    });
+                }, { once: true });
+            }, 5000);
+        }
+
+        const serverAlert = document.getElementById('server-alert');
+        if (serverAlert && verifyForm.contains(serverAlert)) {
+            autoDismissVerifyAlert(serverAlert);
+        }
+
+        verifyForm.addEventListener('submit', function(e) {
+            let isComplete = true;
+            const emptyBoxes = [];
+
+            codeBoxes.forEach(box => {
+                if (box.value.trim() === '') {
+                    isComplete = false;
+                    emptyBoxes.push(box);
+                }
+            });
+
+            if (!isComplete) {
+                e.preventDefault();
+
+                let container = document.getElementById('alert-container-verify');
+                if (!container) {
+                    container = document.createElement('div');
+                    container.id = 'alert-container-verify';
+                    const codeInputs = verifyForm.querySelector('.code-inputs');
+                    codeInputs.parentNode.insertBefore(container, codeInputs.nextSibling);
+                }
+
+                let alertEl = container.querySelector('.alert-error');
+                let isPhase2 = !!alertEl;
+
+                if (!alertEl) {
+                    alertEl = document.createElement('div');
+                    alertEl.className = 'alert-error';
+                    container.appendChild(alertEl);
+                }
+
+                alertEl.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> <span>Kode verifikasi telah dikirim ke alamat email Anda. Silakan periksa kotak masuk atau folder Spam untuk melanjutkan proses verifikasi.</span>';
+
+                // Reset shake classes & animation
+                verifyForm.querySelectorAll('.do-shake').forEach(el => el.classList.remove('do-shake'));
+                alertEl.classList.remove('alert-hiding');
+
+                void verifyForm.offsetWidth;
+
+                emptyBoxes.forEach(box => {
+                    box.classList.add('code-box-error', 'do-shake');
+                });
+
+                if (!isPhase2) {
+                    void alertEl.offsetWidth;
+                    alertEl.classList.add('alert-visible');
+                }
+                alertEl.classList.add('do-shake');
+
+                autoDismissVerifyAlert(alertEl);
+            }
+        });
+    }
+
     const countdownEl = document.getElementById('countdown');
     const resendBtn = document.getElementById('resendBtn');
     
     if (countdownEl && resendBtn) {
         let timeLeft = 119;
+        const expiresAtAttr = countdownEl.getAttribute('data-expires-at');
+        if (expiresAtAttr) {
+            const nowSec = Math.floor(Date.now() / 1000);
+            const targetSec = parseInt(expiresAtAttr, 10);
+            if (!isNaN(targetSec) && targetSec > 0) {
+                timeLeft = Math.max(0, targetSec - nowSec);
+            }
+        }
 
-        resendBtn.style.pointerEvents = 'none';
-        resendBtn.style.color = '#888888';
-        resendBtn.style.textDecoration = 'none';
-
-        const timerId = setInterval(() => {
+        const updateCountdownUI = () => {
             if (timeLeft <= 0) {
-                clearInterval(timerId);
                 countdownEl.textContent = "00:00";
                 
                 resendBtn.style.pointerEvents = 'auto';
                 resendBtn.style.color = '#287be0';
                 resendBtn.style.textDecoration = 'underline';
             } else {
+                resendBtn.style.pointerEvents = 'none';
+                resendBtn.style.color = '#888888';
+                resendBtn.style.textDecoration = 'none';
+
                 let m = Math.floor(timeLeft / 60);
                 let s = timeLeft % 60;
                 
@@ -979,9 +1154,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 let sStr = s < 10 ? '0' + s : s;
                 
                 countdownEl.textContent = mStr + ':' + sStr;
-                timeLeft--;
             }
-        }, 1000);
+        };
+
+        updateCountdownUI();
+
+        if (timeLeft > 0) {
+            const timerId = setInterval(() => {
+                timeLeft--;
+                updateCountdownUI();
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                }
+            }, 1000);
+        }
     }
 });
 
@@ -1280,14 +1466,27 @@ function initProfileLogic() {
 
     function clearAlerts() {
         const pAlert = document.getElementById('profileAlert');
+        const passAlertContainer = document.getElementById('passwordAlertContainer');
         const passAlert = document.getElementById('passwordAlert');
+        const flipWrapper = document.querySelector('.flip-card-wrapper');
+
         if (pAlert) {
-            pAlert.className = 'alert-box';
+            pAlert.className = '';
+            pAlert.innerHTML = '';
             pAlert.style.display = 'none';
         }
-        if (passAlert) {
-            passAlert.className = 'alert-box';
+        if (passAlertContainer) {
+            passAlertContainer.innerHTML = '<div id="passwordAlert"></div>';
+        } else if (passAlert) {
+            passAlert.className = '';
+            passAlert.innerHTML = '';
             passAlert.style.display = 'none';
+        }
+        if (flipWrapper) {
+            flipWrapper.classList.remove('has-error');
+            flipWrapper.querySelectorAll('.input-error, .do-shake').forEach(el => {
+                el.classList.remove('input-error', 'do-shake');
+            });
         }
     }
 
@@ -1452,8 +1651,8 @@ function initProfileLogic() {
                 if (nameInput) nameInput.focus();
                 if (profileAlert) {
                     profileAlert.className = 'alert-box alert-error';
-                    profileAlert.innerText = 'Nama pengguna tidak boleh kosong.';
-                    profileAlert.style.display = 'block';
+                    profileAlert.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> <span>Nama pengguna tidak boleh kosong.</span>';
+                    profileAlert.style.display = 'flex';
                 }
                 return;
             }
@@ -1495,8 +1694,8 @@ function initProfileLogic() {
             if (data.success) {
                 if (profileAlert) {
                     profileAlert.className = 'alert-box alert-success';
-                    profileAlert.innerText = data.message;
-                    profileAlert.style.display = 'block';
+                    profileAlert.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>' + data.message + '</span>';
+                    profileAlert.style.display = 'flex';
                 }
 
                 if (data.avatar && currentAvatarImg) {
@@ -1505,8 +1704,8 @@ function initProfileLogic() {
             } else {
                 if (profileAlert) {
                     profileAlert.className = 'alert-box alert-error';
-                    profileAlert.innerText = data.message || 'Gagal menyimpan profil.';
-                    profileAlert.style.display = 'block';
+                    profileAlert.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> <span>' + (data.message || 'Gagal menyimpan profil.') + '</span>';
+                    profileAlert.style.display = 'flex';
                 }
             }
         })
@@ -1517,20 +1716,125 @@ function initProfileLogic() {
             }
             if (profileAlert) {
                 profileAlert.className = 'alert-box alert-error';
-                profileAlert.innerText = 'Terjadi kesalahan sistem.';
-                profileAlert.style.display = 'block';
+                profileAlert.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> <span>Terjadi kesalahan sistem.</span>';
+                profileAlert.style.display = 'flex';
             }
         });
     };
 
     // 5. FORM RESET PASSWORD
     const passwordForm = document.getElementById('passwordForm');
-    const passwordAlert = document.getElementById('passwordAlert');
+    const passwordCardWrapper = document.querySelector('.flip-card-wrapper');
+    const passwordAlertContainer = document.getElementById('passwordAlertContainer') || document.getElementById('passwordAlert');
     const btnSubmitReset = document.getElementById('btnSubmitReset');
+    let passwordAlertTimeout = null;
+
+    function showPasswordAlert(type, message, errorInputs = []) {
+        if (!passwordAlertContainer) return;
+
+        if (passwordCardWrapper) {
+            passwordCardWrapper.classList.remove('has-error');
+            passwordCardWrapper.querySelectorAll('.do-shake').forEach(el => el.classList.remove('do-shake'));
+            void passwordCardWrapper.offsetWidth; // Force reflow
+        }
+
+        if (type === 'error') {
+            if (passwordCardWrapper) {
+                passwordCardWrapper.classList.add('has-error');
+            }
+
+            errorInputs.forEach(input => {
+                if (input) {
+                    const wrap = input.closest('.input-wrap') || input.closest('.input-box');
+                    if (wrap) {
+                        wrap.classList.add('input-error', 'do-shake');
+                    }
+                }
+            });
+
+            passwordAlertContainer.innerHTML = `
+                <div class="alert-error alert-visible do-shake" id="server-alert">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+
+            const alertEl = passwordAlertContainer.querySelector('.alert-error');
+            if (passwordAlertTimeout) clearTimeout(passwordAlertTimeout);
+            passwordAlertTimeout = setTimeout(() => {
+                if (alertEl) {
+                    alertEl.classList.remove('alert-visible');
+                    alertEl.classList.add('alert-hiding');
+                    alertEl.addEventListener('transitionend', () => {
+                        alertEl.remove();
+                        if (passwordCardWrapper) passwordCardWrapper.classList.remove('has-error');
+                        errorInputs.forEach(input => {
+                            const wrap = input?.closest('.input-wrap') || input?.closest('.input-box');
+                            if (wrap) wrap.classList.remove('input-error', 'do-shake');
+                        });
+                    }, { once: true });
+                }
+            }, 5000);
+        } else {
+            passwordAlertContainer.innerHTML = `
+                <div class="alert-success alert-visible" id="success-alert">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+        }
+    }
 
     if (passwordForm) {
+        // Hapus input-error saat user klik/fokus ke input
+        passwordForm.addEventListener('focusin', function(e) {
+            const input = e.target;
+            const wrap = input.closest('.input-wrap') || input.closest('.input-box');
+            if (wrap && wrap.classList.contains('input-error')) {
+                wrap.classList.remove('input-error', 'do-shake');
+            }
+            if (passwordCardWrapper) {
+                passwordCardWrapper.classList.remove('has-error');
+            }
+        });
+
         passwordForm.addEventListener('submit', function(e) {
             e.preventDefault();
+
+            const curPassInput = passwordForm.querySelector('input[name="current_password"]');
+            const newPassInput = passwordForm.querySelector('input[name="password"]');
+            const confPassInput = passwordForm.querySelector('input[name="password_confirmation"]');
+
+            const curVal = curPassInput ? curPassInput.value.trim() : '';
+            const newVal = newPassInput ? newPassInput.value.trim() : '';
+            const confVal = confPassInput ? confPassInput.value.trim() : '';
+
+            // Validasi Sisi Client dengan Pesan & Efek Shake
+            if (curVal === '' && newVal === '' && confVal === '') {
+                showPasswordAlert('error', 'Semua kolom kata sandi wajib diisi.', [curPassInput, newPassInput, confPassInput]);
+                return;
+            }
+            if (curVal === '') {
+                showPasswordAlert('error', 'Password saat ini wajib diisi.', [curPassInput]);
+                return;
+            }
+            if (newVal === '') {
+                showPasswordAlert('error', 'Password baru wajib diisi.', [newPassInput]);
+                return;
+            }
+            if (newVal.length < 8) {
+                showPasswordAlert('error', 'Password baru minimal harus 8 karakter.', [newPassInput]);
+                return;
+            }
+            if (confVal === '') {
+                showPasswordAlert('error', 'Konfirmasi password baru wajib diisi.', [confPassInput]);
+                return;
+            }
+            if (newVal !== confVal) {
+                showPasswordAlert('error', 'Konfirmasi password baru tidak cocok.', [confPassInput]);
+                return;
+            }
+
             if (btnSubmitReset) {
                 btnSubmitReset.disabled = true;
                 btnSubmitReset.innerText = 'Memproses...';
@@ -1542,39 +1846,52 @@ function initProfileLogic() {
             fetch(postUrl, {
                 method: "POST",
                 headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
                 },
                 body: formData
             })
             .then(async res => {
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (btnSubmitReset) {
                     btnSubmitReset.disabled = false;
                     btnSubmitReset.innerText = 'Reset Password';
                 }
 
                 if (res.ok && data.success) {
-                    if (passwordAlert) {
-                        passwordAlert.className = 'alert-box alert-success';
-                        passwordAlert.innerText = data.message;
-                        passwordAlert.style.display = 'block';
-                    }
+                    showPasswordAlert('success', data.message || 'Password berhasil diubah!');
                     passwordForm.reset();
 
                     setTimeout(() => {
                         if (cardFlipper) cardFlipper.classList.remove('is-flipped');
-                        if (profileAlert) {
-                            profileAlert.className = 'alert-box alert-success';
-                            profileAlert.innerText = 'Password berhasil diubah!';
-                            profileAlert.style.display = 'block';
+                        const pAlert = document.getElementById('profileAlert');
+                        if (pAlert) {
+                            pAlert.className = 'alert-success alert-visible';
+                            pAlert.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Password berhasil diubah!</span>';
+                            pAlert.style.display = 'flex';
+                            setTimeout(() => {
+                                pAlert.classList.remove('alert-visible');
+                                pAlert.classList.add('alert-hiding');
+                            }, 4000);
                         }
                     }, 1400);
                 } else {
-                    if (passwordAlert) {
-                        passwordAlert.className = 'alert-box alert-error';
-                        passwordAlert.innerText = data.message || 'Gagal memperbarui password.';
-                        passwordAlert.style.display = 'block';
+                    let errMsg = data.message || 'Gagal memperbarui password.';
+                    let errInputs = [];
+
+                    if (data.errors) {
+                        const firstKey = Object.keys(data.errors)[0];
+                        if (firstKey && data.errors[firstKey].length) {
+                            errMsg = data.errors[firstKey][0];
+                        }
+                        if (data.errors.current_password) errInputs.push(curPassInput);
+                        if (data.errors.password) errInputs.push(newPassInput);
+                        if (data.errors.password_confirmation) errInputs.push(confPassInput);
+                    } else if (errMsg.includes('Password saat ini')) {
+                        errInputs.push(curPassInput);
                     }
+
+                    showPasswordAlert('error', errMsg, errInputs);
                 }
             })
             .catch(err => {
@@ -1582,11 +1899,7 @@ function initProfileLogic() {
                     btnSubmitReset.disabled = false;
                     btnSubmitReset.innerText = 'Reset Password';
                 }
-                if (passwordAlert) {
-                    passwordAlert.className = 'alert-box alert-error';
-                    passwordAlert.innerText = 'Password saat ini salah atau konfirmasi password tidak cocok.';
-                    passwordAlert.style.display = 'block';
-                }
+                showPasswordAlert('error', 'Terjadi kesalahan sistem. Silakan coba lagi.', [curPassInput]);
             });
         });
     }
@@ -1657,4 +1970,460 @@ document.addEventListener('DOMContentLoaded', function () {
         const wrapper = document.getElementById('wrapperPeranTerlaporLainnya');
         wrapper.classList.add('is-visible');
     }
+});
+
+// ==========================================================================
+// FITUR DASHBOARD ADMIN: NAVIGASI, SCROLLPAD & MODAL LENGKAP
+// ==========================================================================
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    // ── 1. Toggle Submenu Sidebar (Lihat Statistik Unggahan) ──
+    var btnToggleStatistik = document.getElementById('btnToggleStatistik');
+    var submenuStatistik = document.getElementById('submenuStatistik');
+    if (btnToggleStatistik && submenuStatistik) {
+        btnToggleStatistik.addEventListener('click', function(e) {
+            if (window.location.pathname.includes('/admin/statistik')) {
+                e.preventDefault();
+                var isHidden = submenuStatistik.style.display === 'none';
+                submenuStatistik.style.display = isHidden ? 'flex' : 'none';
+            }
+        });
+    }
+
+    // ── 2. Universal Custom Vertical Scrollpad ──
+    var viewport = document.getElementById('tableScrollViewport');
+    var track = document.getElementById('scrollpadTrack');
+    var thumb = document.getElementById('scrollpadThumb');
+    var upBtn = document.getElementById('scrollUpBtn');
+    var downBtn = document.getElementById('scrollDownBtn');
+
+    if (viewport && track && thumb) {
+        function updateThumb() {
+            var scrollHeight = viewport.scrollHeight;
+            var clientHeight = viewport.clientHeight;
+            var scrollTop = viewport.scrollTop;
+            var trackHeight = track.clientHeight;
+
+            if (trackHeight <= 0) return;
+
+            if (scrollHeight <= clientHeight) {
+                thumb.style.height = (trackHeight - 4) + 'px';
+                thumb.style.top = '2px';
+                return;
+            }
+
+            var thumbHeight = Math.max(32, Math.floor((clientHeight / scrollHeight) * trackHeight));
+            var maxScrollTop = scrollHeight - clientHeight;
+            var maxThumbTop = trackHeight - thumbHeight;
+            var thumbTop = Math.min(maxThumbTop, Math.max(0, (scrollTop / maxScrollTop) * maxThumbTop));
+
+            thumb.style.height = thumbHeight + 'px';
+            thumb.style.top = thumbTop + 'px';
+        }
+
+        viewport.addEventListener('scroll', updateThumb);
+        window.addEventListener('resize', updateThumb);
+
+        if (upBtn) {
+            upBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                viewport.scrollBy({ top: -50, behavior: 'smooth' });
+            });
+        }
+
+        if (downBtn) {
+            downBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                viewport.scrollBy({ top: 50, behavior: 'smooth' });
+            });
+        }
+
+        track.addEventListener('click', function(e) {
+            if (e.target === thumb) return;
+            var trackRect = track.getBoundingClientRect();
+            var clickY = e.clientY - trackRect.top;
+            var trackH = track.clientHeight;
+            var scrollRatio = clickY / trackH;
+            viewport.scrollTop = scrollRatio * (viewport.scrollHeight - viewport.clientHeight);
+        });
+
+        var isDragging = false;
+        var startY = 0;
+        var startScrollTop = 0;
+
+        thumb.addEventListener('mousedown', function(e) {
+            isDragging = true;
+            startY = e.clientY;
+            startScrollTop = viewport.scrollTop;
+            document.body.style.userSelect = 'none';
+        });
+
+        window.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+            var deltaY = e.clientY - startY;
+            var trackH = track.clientHeight;
+            var thumbH = thumb.clientHeight;
+            var scrollableTrackHeight = trackH - thumbH;
+            if (scrollableTrackHeight <= 0) return;
+
+            var scrollRatio = deltaY / scrollableTrackHeight;
+            var scrollDelta = scrollRatio * (viewport.scrollHeight - viewport.clientHeight);
+            viewport.scrollTop = startScrollTop + scrollDelta;
+        });
+
+        window.addEventListener('mouseup', function() {
+            if (isDragging) {
+                isDragging = false;
+                document.body.style.userSelect = '';
+            }
+        });
+
+        setTimeout(updateThumb, 50);
+    }
+
+    // ── 3. Universal Custom Horizontal Scrollpad ──
+    var hTrack = document.getElementById('hscrollpadTrack');
+    var hThumb = document.getElementById('hscrollpadThumb');
+    var leftBtn = document.getElementById('scrollLeftBtn');
+    var rightBtn = document.getElementById('scrollRightBtn');
+
+    if (viewport && hTrack && hThumb) {
+        function updateHThumb() {
+            var scrollWidth = viewport.scrollWidth;
+            var clientWidth = viewport.clientWidth;
+            var scrollLeft = viewport.scrollLeft;
+            var trackWidth = hTrack.clientWidth;
+
+            if (trackWidth <= 0) return;
+
+            if (scrollWidth <= clientWidth) {
+                hThumb.style.width = (trackWidth - 4) + 'px';
+                hThumb.style.left = '2px';
+                return;
+            }
+
+            var thumbWidth = Math.max(40, Math.floor((clientWidth / scrollWidth) * trackWidth));
+            var maxScrollLeft = scrollWidth - clientWidth;
+            var maxThumbLeft = trackWidth - thumbWidth;
+            var thumbLeft = Math.min(maxThumbLeft, Math.max(0, (scrollLeft / maxScrollLeft) * maxThumbLeft));
+
+            hThumb.style.width = thumbWidth + 'px';
+            hThumb.style.left = thumbLeft + 'px';
+        }
+
+        viewport.addEventListener('scroll', updateHThumb);
+        window.addEventListener('resize', updateHThumb);
+
+        if (leftBtn) {
+            leftBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                viewport.scrollBy({ left: -120, behavior: 'smooth' });
+            });
+        }
+
+        if (rightBtn) {
+            rightBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                viewport.scrollBy({ left: 120, behavior: 'smooth' });
+            });
+        }
+
+        hTrack.addEventListener('click', function(e) {
+            if (e.target === hThumb) return;
+            var trackRect = hTrack.getBoundingClientRect();
+            var clickX = e.clientX - trackRect.left;
+            var trackW = hTrack.clientWidth;
+            var scrollRatio = clickX / trackW;
+            viewport.scrollLeft = scrollRatio * (viewport.scrollWidth - viewport.clientWidth);
+        });
+
+        var isHDragging = false;
+        var startX = 0;
+        var startScrollLeft = 0;
+
+        hThumb.addEventListener('mousedown', function(e) {
+            isHDragging = true;
+            startX = e.clientX;
+            startScrollLeft = viewport.scrollLeft;
+            document.body.style.userSelect = 'none';
+        });
+
+        window.addEventListener('mousemove', function(e) {
+            if (!isHDragging) return;
+            var deltaX = e.clientX - startX;
+            var trackW = hTrack.clientWidth;
+            var thumbW = hThumb.clientWidth;
+            var scrollableTrackWidth = trackW - thumbW;
+            if (scrollableTrackWidth <= 0) return;
+
+            var scrollRatio = deltaX / scrollableTrackWidth;
+            var scrollDelta = scrollRatio * (viewport.scrollWidth - viewport.clientWidth);
+            viewport.scrollLeft = startScrollLeft + scrollDelta;
+        });
+
+        window.addEventListener('mouseup', function() {
+            if (isHDragging) {
+                isHDragging = false;
+                document.body.style.userSelect = '';
+            }
+        });
+
+        setTimeout(updateHThumb, 60);
+    }
+
+    // ── 4. Kelola Akun Petugas Handlers ──
+    var filterPetugasForm = document.getElementById('filter-petugas-form');
+    var sortOrderInput = document.getElementById('sort-order-input');
+
+    if (filterPetugasForm) {
+        function applySort(order) {
+            if (sortOrderInput) sortOrderInput.value = order;
+
+            document.querySelectorAll('.sort-arrow-btn').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            if (order === 'asc') {
+                document.querySelector('.sort-arrow-up')?.classList.add('active');
+            } else {
+                document.querySelector('.sort-arrow-down')?.classList.add('active');
+            }
+
+            filterPetugasForm.submit();
+        }
+
+        function toggleSort() {
+            var currentOrder = sortOrderInput ? sortOrderInput.value : 'asc';
+            var nextOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+            applySort(nextOrder);
+        }
+
+        var thSortWrapper = document.getElementById('thSortWrapper');
+        if (thSortWrapper) {
+            thSortWrapper.addEventListener('click', function() {
+                toggleSort();
+            });
+        }
+
+        document.querySelectorAll('.sort-arrow-btn[data-sort-order]').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                applySort(btn.getAttribute('data-sort-order'));
+            });
+        });
+
+        var roleSelect = document.getElementById('role-select');
+        if (roleSelect) {
+            roleSelect.addEventListener('change', function() {
+                filterPetugasForm.submit();
+            });
+        }
+
+        var modalTambah = document.getElementById('modalTambahAkun');
+        var btnTambah = document.getElementById('btnTambahAkun');
+        if (btnTambah && modalTambah) {
+            btnTambah.addEventListener('click', function() {
+                modalTambah.style.display = 'flex';
+            });
+        }
+
+        var modalEdit = document.getElementById('modalEditAkun');
+        document.addEventListener('click', function(e) {
+            var editBtn = e.target.closest('.btn-edit:not(.btn-edit-berita)');
+            if (editBtn && modalEdit) {
+                var userId = editBtn.getAttribute('data-user-id');
+                var userName = editBtn.getAttribute('data-user-name');
+                var userEmail = editBtn.getAttribute('data-user-email');
+                var userRole = editBtn.getAttribute('data-user-role');
+
+                var form = document.getElementById('formEditAkun');
+                if (form) form.action = '/admin/users/' + userId;
+
+                var nameInput = document.getElementById('edit_name');
+                var emailInput = document.getElementById('edit_email');
+                var roleInput = document.getElementById('edit_role');
+                var passInput = document.getElementById('edit_password');
+                var passConfInput = document.getElementById('edit_password_confirmation');
+
+                if (nameInput) nameInput.value = userName || '';
+                if (emailInput) emailInput.value = userEmail || '';
+                if (roleInput) roleInput.value = userRole || 'author';
+                if (passInput) passInput.value = '';
+                if (passConfInput) passConfInput.value = '';
+
+                modalEdit.style.display = 'flex';
+            }
+        });
+
+        var modalHapus = document.getElementById('modalHapusAkun');
+        document.addEventListener('click', function(e) {
+            var deleteBtn = e.target.closest('.btn-delete:not(.btn-delete-berita):not(.btn-delete-lhkpn)');
+            if (deleteBtn && modalHapus) {
+                var userId = deleteBtn.getAttribute('data-user-id');
+                var userName = deleteBtn.getAttribute('data-user-name');
+
+                var form = document.getElementById('formHapusAkun');
+                if (form) form.action = '/admin/users/' + userId;
+
+                var nameLabel = document.getElementById('hapus_user_name');
+                if (nameLabel) nameLabel.textContent = userName || '-';
+
+                modalHapus.style.display = 'flex';
+            }
+        });
+    }
+
+    // ── 5. Statistik Berita Handlers ──
+    var filterStatistikForm = document.getElementById('filter-statistik-form');
+    if (filterStatistikForm) {
+        var kategoriSelect = document.getElementById('kategori-select');
+        if (kategoriSelect) {
+            kategoriSelect.addEventListener('change', function() {
+                filterStatistikForm.submit();
+            });
+        }
+
+        // Tombol sort Diunggah Oleh & Dibuat sejak
+        document.querySelectorAll('.table-statistik-berita .sort-arrow-btn').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var sortBy = btn.getAttribute('data-sort-by');
+                var sortOrder = btn.getAttribute('data-sort-order');
+                var sortByInput = document.getElementById('sort-by-input');
+                var sortOrderInput = document.getElementById('sort-order-input');
+
+                if (sortByInput) sortByInput.value = sortBy;
+                if (sortOrderInput) sortOrderInput.value = sortOrder;
+
+                filterStatistikForm.submit();
+            });
+        });
+
+        // Modal Tanggapan / Komentar
+        var modalTanggapan = document.getElementById('modalTanggapanBerita');
+        document.addEventListener('click', function(e) {
+            var tanggapanBtn = e.target.closest('.btn-view-tanggapan');
+            if (tanggapanBtn && modalTanggapan) {
+                var title = tanggapanBtn.getAttribute('data-article-title') || '-';
+                var commentsRaw = tanggapanBtn.getAttribute('data-comments') || '[]';
+                var comments = [];
+                try {
+                    comments = JSON.parse(commentsRaw);
+                } catch (err) {
+                    comments = [];
+                }
+
+                var titleElem = document.getElementById('tanggapan_article_title');
+                if (titleElem) titleElem.textContent = title;
+
+                var listElem = document.getElementById('tanggapan_comments_list');
+                if (listElem) {
+                    listElem.innerHTML = '';
+                    if (comments.length === 0) {
+                        listElem.innerHTML = '<div class="text-muted text-center py-3">Belum ada tanggapan atau komentar untuk berita ini.</div>';
+                    } else {
+                        comments.forEach(function(comm) {
+                            var authorName = (comm.user && comm.user.name) ? comm.user.name : 'Pengguna Publik';
+                            var card = document.createElement('div');
+                            card.className = 'comment-card';
+                            card.innerHTML = '<div class="comment-author">' + authorName + '</div><p class="comment-body">' + (comm.body || '-') + '</p>';
+                            listElem.appendChild(card);
+                        });
+                    }
+                }
+
+                modalTanggapan.style.display = 'flex';
+            }
+        });
+
+        // Modal Hapus Berita
+        var modalHapusBerita = document.getElementById('modalHapusBerita');
+        document.addEventListener('click', function(e) {
+            var delBtn = e.target.closest('.btn-delete-berita');
+            if (delBtn && modalHapusBerita) {
+                var artId = delBtn.getAttribute('data-article-id');
+                var artTitle = delBtn.getAttribute('data-article-title') || '-';
+
+                var form = document.getElementById('formHapusBerita');
+                if (form) form.action = '/admin/statistik/berita/' + artId;
+
+                var label = document.getElementById('hapus_article_title');
+                if (label) label.textContent = artTitle;
+
+                modalHapusBerita.style.display = 'flex';
+            }
+        });
+    }
+
+    // ── 6. Modal Hapus LHKPN Handlers ──
+    var modalHapusLhkpn = document.getElementById('modalHapusLhkpn');
+    document.addEventListener('click', function(e) {
+        var delBtn = e.target.closest('.btn-delete-lhkpn');
+        if (delBtn && modalHapusLhkpn) {
+            var lhkpnId = delBtn.getAttribute('data-lhkpn-id');
+            var lhkpnTitle = delBtn.getAttribute('data-lhkpn-title') || '-';
+
+            var form = document.getElementById('formHapusLhkpn');
+            if (form) form.action = '/admin/statistik/lhkpn/' + lhkpnId;
+
+            var label = document.getElementById('hapus_lhkpn_title');
+            if (label) label.textContent = lhkpnTitle;
+
+            modalHapusLhkpn.style.display = 'flex';
+        }
+    });
+
+    // ── 7. Tanggapan Berita Handlers ──
+    var modalHapusTanggapan = document.getElementById('modalHapusTanggapan');
+    document.addEventListener('click', function(e) {
+        var delBtn = e.target.closest('.btn-delete-tanggapan');
+        if (delBtn && modalHapusTanggapan) {
+            var commentId = delBtn.getAttribute('data-comment-id');
+            var commentEmail = delBtn.getAttribute('data-comment-email') || '-';
+
+            var form = document.getElementById('formHapusTanggapan');
+            if (form) form.action = '/admin/statistik/tanggapan/' + commentId;
+
+            var label = document.getElementById('hapus_comment_email');
+            if (label) label.textContent = commentEmail;
+
+            modalHapusTanggapan.style.display = 'flex';
+        }
+    });
+
+    // Klik judul Detail Berita Satuan Kerja (saat ini dapat diklik terlebih dahulu)
+    document.addEventListener('click', function(e) {
+        var titleDetailLink = e.target.closest('.article-title-detail-link');
+        if (titleDetailLink) {
+            e.preventDefault();
+        }
+    });
+
+    // ── 8. Universal Tutup Modal (data-modal-close & backdrop click) ──
+    document.addEventListener('click', function(e) {
+        var closeBtn = e.target.closest('[data-modal-close]');
+        if (closeBtn) {
+            var modalId = closeBtn.getAttribute('data-modal-close');
+            var modal = document.getElementById(modalId);
+            if (modal) modal.style.display = 'none';
+            return;
+        }
+
+        var allModals = document.querySelectorAll('.admin-modal-backdrop');
+        allModals.forEach(function(modal) {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    });
+
+    // ── 8. Universal Tutup Alert Notifikasi ──
+    document.addEventListener('click', function(e) {
+        var alertCloseBtn = e.target.closest('.admin-alert-close');
+        if (alertCloseBtn) {
+            var alertBox = alertCloseBtn.parentElement;
+            if (alertBox) alertBox.remove();
+        }
+    });
+
 });
