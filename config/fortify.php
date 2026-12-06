@@ -163,7 +163,7 @@ return [
 
     'features' => [
         Features::registration(),
-        Features::resetPasswords(),
+        // Features::resetPasswords() — digantikan alur OTP kustom di ForgotPasswordController
         // Features::emailVerification(),
         Features::updateProfileInformation(),
         Features::updatePasswords(),

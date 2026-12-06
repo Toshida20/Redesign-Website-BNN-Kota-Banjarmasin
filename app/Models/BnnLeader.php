@@ -33,6 +33,7 @@ class BnnLeader extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'sort_order' => 'integer',
+        'tanggal_lahir' => 'date',
     ];
 
     public function editor(): BelongsTo

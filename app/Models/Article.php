@@ -21,13 +21,18 @@ class Article extends Model
         'featured_image',
         'featured_video',
         'status',
+        'jenis',
         'published_at',
+        'notif_updated_at',
+        'notif_published_at',
         'views_count',
         'is_featured',
     ];
 
     protected $casts = [
         'published_at' => 'datetime',
+        'notif_updated_at' => 'datetime',
+        'notif_published_at' => 'datetime',
         'views_count' => 'integer',
         'is_featured' => 'boolean',
     ];
@@ -45,5 +50,21 @@ class Article extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
+    }
+
+    /**
+     * Catatan revisi internal staf (drawer Catatan Pos), terurut kronologis.
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(ArticleNote::class)->orderBy('id');
+    }
+
+    /**
+     * Gambar tambahan untuk berita berkategori Foto, terurut sesuai galeri.
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ArticleImage::class)->orderBy('sort_order');
     }
 }

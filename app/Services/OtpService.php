@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\EmailVerification;
 use App\Mail\OtpMail;
+use App\Mail\ResetPasswordOtpMail;
 use Illuminate\Support\Facades\Mail;
 
 class OtpService
@@ -22,6 +23,14 @@ class OtpService
     public function sendOtpMail(string $email, string $code): void
     {
         Mail::to($email)->send(new OtpMail($code));
+    }
+
+    /**
+     * Kirim email kode OTP reset password ke alamat email tujuan.
+     */
+    public function sendResetOtpMail(string $email, string $code): void
+    {
+        Mail::to($email)->send(new ResetPasswordOtpMail($code));
     }
 
     /**

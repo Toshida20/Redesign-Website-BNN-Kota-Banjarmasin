@@ -17,7 +17,9 @@
     "dependencies": {
         "@popperjs/core": "^2.11.8",
         "bootstrap": "^5.3.8",
+        "chroma-js": "^3.2.0",
         "flickity": "^3.0.0",
+        "gsap": "^3.15.0",
         "leaflet": "^1.9.4"
     }
 }

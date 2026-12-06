@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\Password;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class UserManageController extends Controller
@@ -25,7 +25,11 @@ class UserManageController extends Controller
      */
     public function create()
     {
-        $roles = Role::whereIn('name', ['admin', 'editor', 'author'])->get();
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Anda tidak memiliki izin untuk membuat akun petugas baru.');
+        }
+
+        $roles = Role::where('name', 'admin')->get();
         return view('admin.users.create-account', compact('roles'));
     }
 
@@ -34,10 +38,14 @@ class UserManageController extends Controller
      */
     public function store(Request $request)
     {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Anda tidak memiliki izin untuk menambahkan akun petugas.');
+        }
+
         $validated = $request->validate([
             'name'                  => ['required', 'string', 'max:255'],
             'email'                 => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'role'                  => ['required', 'string', Rule::in(['admin', 'editor', 'author'])],
+            'role'                  => ['required', 'string', Rule::in(['admin'])],
             'password'              => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required'         => 'Nama petugas wajib diisi.',
@@ -45,7 +53,7 @@ class UserManageController extends Controller
             'email.email'           => 'Format alamat email tidak valid.',
             'email.unique'          => 'Alamat email sudah terdaftar.',
             'role.required'         => 'Pilihan peran/role wajib ditentukan.',
-            'role.in'               => 'Role yang dipilih harus Admin, Editor, atau Author.',
+            'role.in'               => 'Role yang dipilih harus Admin.',
             'password.required'     => 'Kata sandi wajib diisi.',
             'password.min'          => 'Kata sandi minimal berjumlah 8 karakter.',
             'password.confirmed'    => 'Konfirmasi kata sandi tidak cocok.',
@@ -57,7 +65,7 @@ class UserManageController extends Controller
             'name'              => $validated['name'],
             'email'             => $validated['email'],
             'role_id'           => $role->id,
-            'password'          => Hash::make($validated['password']),
+            'password'          => Password::hash($validated['password']),
             'is_active'         => true,
             'email_verified_at' => now(),
             'created_at'        => now(),
@@ -71,9 +79,20 @@ class UserManageController extends Controller
      */
     public function edit(string $id)
     {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Anda tidak memiliki izin untuk mengubah profil atau hak akses petugas.');
+        }
+
         $user = User::with('role')->findOrFail($id);
 
-        // Dashboard admin hanya KHUSUS untuk akun petugas/staf (Admin, Editor, Author)
+        // Jangan izinkan pengelolaan akun super_admin atau diri sendiri melalui menu kelola akun petugas
+        if ($user->isSuperAdmin() || Auth::id() === $user->id) {
+            return redirect()->route('admin.dashboard')->withErrors([
+                'user_error' => 'Aksi tidak diizinkan. Akun super admin tidak dapat dikelola melalui menu kelola akun petugas.',
+            ]);
+        }
+
+        // Dashboard admin hanya KHUSUS untuk akun petugas/staf (Admin)
         // Dilarang melakukan CRUD pada akun user publik
         if (!$user->isStaff()) {
             return redirect()->route('admin.dashboard')->withErrors([
@@ -81,7 +100,7 @@ class UserManageController extends Controller
             ]);
         }
 
-        $roles = Role::whereIn('name', ['admin', 'editor', 'author'])->get();
+        $roles = Role::where('name', 'admin')->get();
         return view('admin.users.edit-role', compact('user', 'roles'));
     }
 
@@ -98,9 +117,20 @@ class UserManageController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Anda tidak memiliki izin untuk memperbarui data akun petugas.');
+        }
+
         $user = User::with('role')->findOrFail($id);
 
-        // Dashboard admin hanya KHUSUS untuk akun petugas/staf (Admin, Editor, Author)
+        // Jangan izinkan pengelolaan akun super_admin atau diri sendiri melalui menu kelola akun petugas
+        if ($user->isSuperAdmin() || Auth::id() === $user->id) {
+            return redirect()->route('admin.dashboard')->withErrors([
+                'user_error' => 'Aksi tidak diizinkan. Akun super admin tidak dapat dikelola melalui menu kelola akun petugas.',
+            ]);
+        }
+
+        // Dashboard admin hanya KHUSUS untuk akun petugas/staf (Editor, Author)
         // Dilarang melakukan CRUD pada akun user publik
         if (!$user->isStaff()) {
             return redirect()->route('admin.dashboard')->withErrors([
@@ -111,7 +141,7 @@ class UserManageController extends Controller
         $validated = $request->validate([
             'name'                  => ['required', 'string', 'max:255'],
             'email'                 => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'role'                  => ['required', 'string', Rule::in(['admin', 'editor', 'author'])],
+            'role'                  => ['required', 'string', Rule::in(['admin'])],
             'password'              => ['nullable', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required'         => 'Nama petugas wajib diisi.',
@@ -119,6 +149,7 @@ class UserManageController extends Controller
             'email.email'           => 'Format alamat email tidak valid.',
             'email.unique'          => 'Alamat email sudah digunakan oleh akun lain.',
             'role.required'         => 'Pilihan peran/role wajib ditentukan.',
+            'role.in'               => 'Role yang dipilih harus Admin.',
             'password.min'          => 'Kata sandi baru minimal 8 karakter.',
             'password.confirmed'    => 'Konfirmasi kata sandi tidak cocok.',
         ]);
@@ -132,7 +163,7 @@ class UserManageController extends Controller
         ];
 
         if (!empty($validated['password'])) {
-            $userData['password'] = Hash::make($validated['password']);
+            $userData['password'] = Password::hash($validated['password']);
         }
 
         $user->update($userData);
@@ -145,20 +176,24 @@ class UserManageController extends Controller
      */
     public function destroy(string $id)
     {
+        if (!Auth::user()->isSuperAdmin()) {
+            abort(403, 'Anda tidak memiliki izin untuk menghapus akun petugas.');
+        }
+
         $user = User::with('role')->findOrFail($id);
 
-        // Dashboard admin hanya KHUSUS untuk akun petugas/staf (Admin, Editor, Author)
+        // Jangan izinkan admin menghapus akun admin atau dirinya sendiri melalui menu kelola akun petugas
+        if ($user->isSuperAdmin() || Auth::id() === $user->id) {
+            return redirect()->route('admin.dashboard')->withErrors([
+                'delete_error' => 'Aksi tidak diizinkan. Akun admin tidak dapat dihapus melalui menu kelola akun petugas.',
+            ]);
+        }
+
+        // Dashboard admin hanya KHUSUS untuk akun petugas/staf (Editor, Author)
         // Dilarang melakukan CRUD pada akun user publik
         if (!$user->isStaff()) {
             return redirect()->route('admin.dashboard')->withErrors([
                 'delete_error' => 'Aksi tidak diizinkan. Akun pengguna publik tidak dapat dihapus melalui dashboard admin.',
-            ]);
-        }
-
-        // Jangan izinkan admin menghapus dirinya sendiri yang sedang login
-        if (Auth::id() === $user->id) {
-            return redirect()->route('admin.dashboard')->withErrors([
-                'delete_error' => 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif digunakan.',
             ]);
         }
 

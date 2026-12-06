@@ -3,6 +3,14 @@
 @section('title', 'Tugas dan Fungsi BNN Kota Banjarmasin')
 
 @section('content')
+@php
+    $orgMembers = \App\Models\OrganizationMember::where('kategori', 'struktur')->get()->keyBy('kode');
+    $mKepala = $orgMembers['kepala'] ?? null;
+    $mKasubbag = $orgMembers['kasubbag-umum'] ?? null;
+    $mP2M = $orgMembers['katim-p2m'] ?? null;
+    $mPemberantasan = $orgMembers['katim-pemberantasan'] ?? null;
+    $mRehabilitasi = $orgMembers['katim-rehabilitasi'] ?? null;
+@endphp
 <div class="container mt-5 mb-5" style="padding-top: 50px;">
     
     @include('layouts.main.navigation-bar.main-media-social')
@@ -25,14 +33,18 @@
             <div style="position: absolute; left: 50%; top: 70px; transform: translateX(-50%);">
                 <div class="oc-person-card">
                     <div class="oc-person-photo">
-                        <img src="{{ asset('images/Wuryantono.jpeg') }}" alt="Kepala">
+                        <img src="{{ asset($mKepala->foto ?? 'images/team-member-default.jpg') }}" alt="Kepala">
                     </div>
                     <div class="oc-person-info">
-                        <div class="oc-person-title">KEPALA</div>
+                        <div class="oc-person-title">{{ $mKepala->jabatan ?? 'KEPALA' }}</div>
                         <div class="oc-person-desc">
-                            <p>KOMISARIS BESAR POLISI</p>
-                            <p>WURYANTONO, S.I.K.,MH</p>
-                            <p>NRP. 77090906</p>
+                            @if(!empty($mKepala->pangkat))
+                                <p>{{ $mKepala->pangkat }}</p>
+                            @endif
+                            <p>{{ $mKepala->nama ?? 'KOMISARIS BESAR POLISI WURYANTONO, S.I.K.,MH' }}</p>
+                            @if(!empty($mKepala->nip_nrp))
+                                <p>{{ $mKepala->formatted_nip_nrp ?? $mKepala->nip_nrp }}</p>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -46,13 +58,18 @@
             <div style="position: absolute; left: 85%; top: 270px; width: 350px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center;">
                 <div class="oc-person-card">
                     <div class="oc-person-photo">
-                        <img src="{{ asset('images/Wuryantono.jpeg') }}" alt="Kasubbag Umum">
+                        <img src="{{ asset($mKasubbag->foto ?? 'images/team-member-default.jpg') }}" alt="Kasubbag Umum">
                     </div>
                     <div class="oc-person-info">
-                        <div class="oc-person-title">KASUBBAG UMUM</div>
+                        <div class="oc-person-title">{{ $mKasubbag->jabatan ?? 'KASUBBAG UMUM' }}</div>
                         <div class="oc-person-desc">
-                            <p>AHMAD TIJANI A.MD.KOM</p>
-                            <p>NRP. 77090906</p>
+                            @if(!empty($mKasubbag->pangkat))
+                                <p>{{ $mKasubbag->pangkat }}</p>
+                            @endif
+                            <p>{{ $mKasubbag->nama ?? 'AHMAD TIJANI A.MD.KOM' }}</p>
+                            @if(!empty($mKasubbag->nip_nrp))
+                                <p>{{ $mKasubbag->formatted_nip_nrp ?? $mKasubbag->nip_nrp }}</p>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -86,13 +103,18 @@
                 
                 <div class="oc-person-card" style="margin-top: 30px;">
                     <div class="oc-person-photo">
-                        <img src="{{ asset('images/Wuryantono.jpeg') }}" alt="Katim P2M">
+                        <img src="{{ asset($mP2M->foto ?? 'images/team-member-default.jpg') }}" alt="Katim P2M">
                     </div>
                     <div class="oc-person-info">
-                        <div class="oc-person-title">KATIM P2M</div>
+                        <div class="oc-person-title">{{ $mP2M->jabatan ?? 'KATIM P2M' }}</div>
                         <div class="oc-person-desc">
-                            <p>FARIDA APRIANA, SKM.</p>
-                            <p>NIP. 19780409 200701 2 016</p>
+                            @if(!empty($mP2M->pangkat))
+                                <p>{{ $mP2M->pangkat }}</p>
+                            @endif
+                            <p>{{ $mP2M->nama ?? 'FARIDA APRIANA, SKM.' }}</p>
+                            @if(!empty($mP2M->nip_nrp))
+                                <p>{{ $mP2M->formatted_nip_nrp ?? $mP2M->nip_nrp }}</p>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -123,13 +145,18 @@
 
                 <div class="oc-person-card" style="margin-top: 30px;">
                     <div class="oc-person-photo">
-                        <img src="{{ asset('images/Wuryantono.jpeg') }}" alt="Katim Pemberantasan">
+                        <img src="{{ asset($mPemberantasan->foto ?? 'images/team-member-default.jpg') }}" alt="Katim Pemberantasan">
                     </div>
                     <div class="oc-person-info">
-                        <div class="oc-person-title">KATIM PEMBERANTASAN</div>
+                        <div class="oc-person-title">{{ $mPemberantasan->jabatan ?? 'KATIM PEMBERANTASAN' }}</div>
                         <div class="oc-person-desc">
-                            <p>HERU COKRO GATI S.</p>
-                            <p>NRP. 75050790</p>
+                            @if(!empty($mPemberantasan->pangkat))
+                                <p>{{ $mPemberantasan->pangkat }}</p>
+                            @endif
+                            <p>{{ $mPemberantasan->nama ?? 'HERU COKRO GATI S.' }}</p>
+                            @if(!empty($mPemberantasan->nip_nrp))
+                                <p>{{ $mPemberantasan->formatted_nip_nrp ?? $mPemberantasan->nip_nrp }}</p>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -147,13 +174,18 @@
 
                 <div class="oc-person-card" style="margin-top: 30px;">
                     <div class="oc-person-photo">
-                        <img src="{{ asset('images/Wuryantono.jpeg') }}" alt="Katim Rehabilitas">
+                        <img src="{{ asset($mRehabilitasi->foto ?? 'images/team-member-default.jpg') }}" alt="Katim Rehabilitas">
                     </div>
                     <div class="oc-person-info">
-                        <div class="oc-person-title">KATIM REHABILITAS</div>
+                        <div class="oc-person-title">{{ $mRehabilitasi->jabatan ?? 'KATIM REHABILITAS' }}</div>
                         <div class="oc-person-desc">
-                            <p>EKA FITRIANA Y.S.R., S.E.</p>
-                            <p>NIP. 19690620 199203 2 008</p>
+                            @if(!empty($mRehabilitasi->pangkat))
+                                <p>{{ $mRehabilitasi->pangkat }}</p>
+                            @endif
+                            <p>{{ $mRehabilitasi->nama ?? 'EKA FITRIANA Y.S.R., S.E.' }}</p>
+                            @if(!empty($mRehabilitasi->nip_nrp))
+                                <p>{{ $mRehabilitasi->formatted_nip_nrp ?? $mRehabilitasi->nip_nrp }}</p>
+                            @endif
                         </div>
                     </div>
                 </div>

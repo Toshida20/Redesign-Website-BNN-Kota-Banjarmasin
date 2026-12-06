@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\OtpService;
+use App\Support\Password;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class RegisterController extends Controller
 {
@@ -48,7 +48,7 @@ class RegisterController extends Controller
                 'role_id'        => $userRole->id,
                 'name'           => $request->name,
                 'email'          => $request->email,
-                'password'       => Hash::make($request->password),
+                'password'       => Password::hash($request->password),
                 'is_active'      => true,
                 'otp'            => $code,
                 'otp_expires_at' => now()->addMinutes(2)->timestamp,

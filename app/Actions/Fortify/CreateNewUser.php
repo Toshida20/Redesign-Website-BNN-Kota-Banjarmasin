@@ -4,7 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Models\User;
 use App\Models\Role;
-use Illuminate\Support\Facades\Hash;
+use App\Support\Password;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -42,7 +42,7 @@ class CreateNewUser implements CreatesNewUsers
             'role_id' => $userRole->id,
             'name' => $input['name'],
             'email' => $input['email'],
-            'password' => Hash::make($input['password']),
+            'password' => Password::hash($input['password']),
         ]);
     }
 }

@@ -26,20 +26,18 @@
             @csrf
             <div class="mb-3">
                 <label for="name" class="admin-form-label">Nama Petugas</label>
-                <input type="text" name="name" id="name" value="{{ old('name') }}" class="admin-form-input" required placeholder="Contoh: Author BNNK">
+                <input type="text" name="name" id="name" value="{{ old('name') }}" class="admin-form-input" required placeholder="Masukkan Nama Petugas">
             </div>
 
             <div class="mb-3">
                 <label for="email" class="admin-form-label">Alamat Email</label>
-                <input type="email" name="email" id="email" value="{{ old('email') }}" class="admin-form-input" required placeholder="Contoh: authorbnnk@gmail.com">
+                <input type="email" name="email" id="email" value="{{ old('email') }}" class="admin-form-input" required placeholder="Masukkan Alamat Email">
             </div>
 
             <div class="mb-3">
                 <label for="role" class="admin-form-label">Role Akun</label>
                 <select name="role" id="role" class="admin-form-select" required>
-                    <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
-                    <option value="editor" {{ old('role') === 'editor' ? 'selected' : '' }}>Editor</option>
-                    <option value="author" {{ old('role', 'author') === 'author' ? 'selected' : '' }}>Author</option>
+                    <option value="admin" {{ old('role', 'admin') === 'admin' ? 'selected' : '' }}>Admin</option>
                 </select>
             </div>
 

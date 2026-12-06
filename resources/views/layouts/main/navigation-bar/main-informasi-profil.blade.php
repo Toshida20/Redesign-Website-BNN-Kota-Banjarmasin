@@ -42,5 +42,5 @@
     <a href="{{ url('informasi-profil') }}" class="btn-menu {{ request()->is('informasi-profil') ? 'active' : '' }}">Sejarah</a>
     <a href="{{ url('visi-dan-misi') }}" class="btn-menu {{ request()->is('visi-dan-misi') ? 'active' : '' }}">Visi dan Misi</a>
     <a href="{{ url('tugas-dan-fungsi') }}" class="btn-menu {{ request()->is('tugas-dan-fungsi') ? 'active' : '' }}">Tugas dan Fungsi</a>
-    <a href="{{ url('lhkpn') }}" class="btn-menu {{ request()->is('lhkpn') ? 'active' : '' }}">LHKPN</a>
+    <a href="{{ url('reformasi-birokrasi') }}" class="btn-menu {{ request()->is('reformasi-birokrasi*') ? 'active' : '' }}">Reformasi Birokrasi</a>
 </div>

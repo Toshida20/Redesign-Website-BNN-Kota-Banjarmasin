@@ -1,0 +1,300 @@
+erDiagram
+
+  roles {
+    bigint id PK
+    string name
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  users {
+    bigint id PK
+    bigint role_id FK
+    string name
+    string email
+    string phone
+    string password
+    string avatar
+    boolean is_active
+    timestamp email_verified_at
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  email_verifications {
+    bigint id PK
+    bigint user_id FK
+    string email
+    string code
+    timestamp expires_at
+    boolean is_used
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  password_reset_tokens {
+    string email PK
+    string token
+    timestamp created_at
+  }
+
+  categories {
+    bigint id PK
+    bigint division_id FK
+    string name
+    string slug
+    text description
+    string color
+    boolean is_active
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  articles {
+    bigint id PK
+    bigint user_id FK
+    string title
+    string slug
+    text excerpt
+    text content
+    string featured_image
+    string featured_video
+    string status
+    timestamp published_at
+    bigint views_count
+    boolean is_featured
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  article_category {
+    bigint article_id PK,FK
+    bigint category_id PK,FK
+  }
+
+  article_images {
+    bigint id PK
+    bigint article_id FK
+    string file_path
+    string file_name
+    string alt_text
+    int sort_order
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  comments {
+    bigint id PK
+    bigint user_id FK
+    bigint article_id FK
+    bigint parent_id FK
+    text body
+    boolean is_approved
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  divisions {
+    bigint id PK
+    string name
+    string slug
+    text description
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  employees {
+    bigint id PK
+    bigint division_id FK
+    string nama
+    string nip_nrp
+    string pangkat_gol
+    string jabatan
+    string pendidikan
+    string status_pegawai
+    string periode_tahun
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  bnn_leaders {
+    bigint id PK
+    bigint user_id FK
+    string nama_lengkap
+    string pangkat
+    string nrp
+    string foto
+    string mulai_menjabat
+    string akhir_menjabat
+    string periode
+    boolean is_active
+    text biografi
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  ppid_categories {
+    bigint id PK
+    string name
+    string slug
+    string icon
+    int sort_order
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  ppid_documents {
+    bigint id PK
+    bigint ppid_category_id FK
+    bigint user_id FK
+    string nama_dokumen
+    string tahun
+    string file_pdf
+    string keterangan
+    int download_count
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  lhkpn_categories {
+    bigint id PK
+    string name
+    string slug
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  lhkpn_reports {
+    bigint id PK
+    bigint user_id FK
+    string title
+    string slug
+    string periode
+    string thumbnail
+    string status
+    timestamp published_at
+    bigint views_count
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  lhkpn_report_category {
+    bigint lhkpn_report_id PK,FK
+    bigint lhkpn_category_id PK,FK
+  }
+
+  lhkpn_tables {
+    bigint id PK
+    bigint lhkpn_report_id FK
+    int table_number
+    string title
+    int sort_order
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  lhkpn_documents {
+    bigint id PK
+    bigint lhkpn_table_id FK
+    string nama_dokumen
+    string file_pdf
+    string keterangan
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  lhkpn_pejabats {
+    bigint id PK
+    bigint lhkpn_report_id FK
+    int pejabat_number
+    string nama_jabatan
+    int sort_order
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  lhkpn_files {
+    bigint id PK
+    bigint lhkpn_pejabat_id FK
+    string tahun
+    string judul_laporan
+    string file_pdf
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  contact_messages {
+    bigint id PK
+    bigint user_id FK
+    string name
+    string email
+    string subyek
+    text pesan
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  statistic_reports {
+    bigint id PK
+    bigint user_id FK
+    string title
+    string slug
+    string thumbnail
+    string status
+    timestamp published_at
+    bigint views_count
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  statistic_sections {
+    bigint id PK
+    bigint statistic_report_id FK
+    int section_number
+    string title
+    string type
+    int sort_order
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  statistic_items {
+    bigint id PK
+    bigint statistic_section_id FK
+    string tahun_label
+    string image_path
+    string link_pdf
+    int sort_order
+    timestamp created_at
+    timestamp updated_at
+  }
+
+  roles ||--o{ users : "ditetapkan ke"
+  users ||--o{ email_verifications : "memiliki verifikasi OTP"
+  users ||--o{ articles : "menulis berita"
+  users ||--o{ comments : "memberi tanggapan"
+  users ||--o{ contact_messages : "mengirim pesan aspirasi"
+  users ||--o{ ppid_documents : "mengunggah berkas"
+  users ||--o{ lhkpn_reports : "menerbitkan laporan"
+  users ||--o{ bnn_leaders : "mengelola biografi"
+  users ||--o{ statistic_reports : "membuat statistik"
+
+  articles ||--o{ comments : "memiliki tanggapan"
+  articles ||--o{ article_images : "memiliki galeri foto"
+  articles ||--o{ article_category : "dikelompokkan ke"
+  categories ||--o{ article_category : "memiliki berita"
+  divisions ||--o{ categories : "menaungi kategori satker"
+
+  divisions ||--o{ employees : "memiliki pegawai"
+
+  ppid_categories ||--o{ ppid_documents : "mengklasifikasikan"
+
+  lhkpn_reports ||--o{ lhkpn_report_category : "diasosiasikan ke"
+  lhkpn_categories ||--o{ lhkpn_report_category : "kategori dari"
+  lhkpn_reports ||--o{ lhkpn_tables : "memiliki tabel lampiran"
+  lhkpn_tables ||--o{ lhkpn_documents : "memuat berkas"
+  lhkpn_reports ||--o{ lhkpn_pejabats : "memiliki daftar pejabat"
+  lhkpn_pejabats ||--o{ lhkpn_files : "memiliki riwayat LHKPN tahunan"
+
+  statistic_reports ||--o{ statistic_sections : "terbagi menjadi seksi"
+  statistic_sections ||--o{ statistic_items : "memiliki rincian item"

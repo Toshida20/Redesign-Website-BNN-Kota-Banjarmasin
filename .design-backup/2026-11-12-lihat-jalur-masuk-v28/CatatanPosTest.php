@@ -1,0 +1,383 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Article;
+use App\Models\ArticleNote;
+use App\Models\User;
+use Database\Seeders\AdminSeeder;
+use Database\Seeders\ArticleSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CatatanPosTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(AdminSeeder::class);
+        $this->seed(ArticleSeeder::class);
+    }
+
+    protected function admin(): User
+    {
+        return User::where('email', 'adminbnnk@gmail.com')->first();
+    }
+
+    protected function editor(): User
+    {
+        return User::where('email', 'editorbnnk@gmail.com')->first();
+    }
+
+    protected function author(): User
+    {
+        return User::where('email', 'authorbnnk1@gmail.com')->first();
+    }
+
+    protected function artikel(): Article
+    {
+        return Article::where('slug', 'like', 'perang-lawan-modus-baru%')->first();
+    }
+
+    protected function urlDetail(Article $article): string
+    {
+        return '/satker/utama/' . $article->slug;
+    }
+
+    public function test_guest_tidak_melihat_bar_catatan(): void
+    {
+        $response = $this->get($this->urlDetail($this->artikel()));
+        $response->assertStatus(200);
+        $response->assertDontSee('catatanBar', false);
+        $response->assertDontSee('catatanDrawer', false);
+        $response->assertDontSee('has-catatan-bar', false);
+    }
+
+    public function test_pengguna_publik_tidak_melihat_bar_catatan(): void
+    {
+        $publik = User::where('email', 'freejpgtopng1@gmail.com')->first();
+
+        $response = $this->actingAs($publik)->get($this->urlDetail($this->artikel()));
+        $response->assertStatus(200);
+        $response->assertDontSee('catatanDrawer', false);
+    }
+
+    public function test_author_melihat_drawer_baca_saja_dengan_tautan_sunting(): void
+    {
+        $article = $this->artikel();
+
+        $response = $this->actingAs($this->author())->get($this->urlDetail($article));
+        $response->assertStatus(200);
+        $response->assertSee('catatanBar', false);
+        $response->assertSee('catatanDrawer', false);
+        $response->assertSee('data-boleh-menulis="0"', false);
+        $response->assertSee('Catatan Pos');
+        $response->assertSee('Sunting Pos');
+        $response->assertSee(route('author.articles.edit', $article), false);
+        $response->assertSee('Hanya admin yang dapat menambah catatan dan tanda revisi.');
+        $response->assertDontSee('catatanComposer', false);
+        $response->assertDontSee('catatanPinBtn', false);
+    }
+
+    public function test_editor_melihat_drawer_baca_saja_tanpa_tautan_sunting(): void
+    {
+        $response = $this->actingAs($this->editor())->get($this->urlDetail($this->artikel()));
+        $response->assertStatus(200);
+        $response->assertSee('catatanDrawer', false);
+        $response->assertSee('data-boleh-menulis="0"', false);
+        $response->assertSee('Hanya admin yang dapat menambah catatan dan tanda revisi.');
+        $response->assertDontSee('Sunting Pos');
+        $response->assertDontSee('catatanComposer', false);
+    }
+
+    public function test_admin_melihat_composer_dan_pin(): void
+    {
+        $response = $this->actingAs($this->admin())->get($this->urlDetail($this->artikel()));
+        $response->assertStatus(200);
+        $response->assertSee('data-boleh-menulis="1"', false);
+        $response->assertSee('catatanComposer', false);
+        $response->assertSee('catatanPinBtn', false);
+        $response->assertDontSee('catatanHapusBtn', false);
+        $response->assertSee('catatanInput', false);
+        $response->assertSee('Kirim');
+        $response->assertSee('Ketik Pesan Anda...');
+        $response->assertDontSee('Hanya admin yang dapat menambah catatan dan tanda revisi.');
+    }
+
+    public function test_pratinjau_author_tanpa_bar_catatan(): void
+    {
+        $response = $this->actingAs($this->author())->post('/author/articles/preview', [
+            'title' => 'Judul Pratinjau Catatan',
+            'content' => '<p>Isi pratinjau.</p>',
+            'jenis' => 'berita',
+        ]);
+        $response->assertStatus(200);
+        $response->assertSee('Judul Pratinjau Catatan');
+        $response->assertDontSee('catatanDrawer', false);
+        $response->assertDontSee('has-catatan-bar', false);
+    }
+
+    public function test_admin_menyimpan_catatan_dengan_tanda(): void
+    {
+        $article = $this->artikel();
+        $teks = strip_tags($article->content);
+        $quote = 'vape narkotika senilai Rp 34,9 miliar';
+        $start = strpos($teks, $quote);
+        $this->assertNotFalse($start);
+
+        $response = $this->actingAs($this->admin())->postJson('/catatan-pos/' . $article->id, [
+            'body' => 'Tolong perbaiki kalimat pembuka paragraf ini.',
+            'quote' => $quote,
+            'mark_start' => $start,
+            'mark_end' => $start + strlen($quote),
+        ]);
+
+        $response->assertStatus(201);
+        $response->assertJsonPath('ok', true);
+        $response->assertJsonPath('note.author_label', 'Admin BNNK');
+        $response->assertJsonPath('note.quote', $quote);
+
+        $this->assertDatabaseHas('article_notes', [
+            'article_id' => $article->id,
+            'user_id' => $this->admin()->id,
+            'body' => 'Tolong perbaiki kalimat pembuka paragraf ini.',
+            'quote' => $quote,
+            'mark_start' => $start,
+            'mark_end' => $start + strlen($quote),
+        ]);
+    }
+
+    public function test_admin_menyimpan_catatan_tanpa_tanda(): void
+    {
+        $article = $this->artikel();
+
+        $response = $this->actingAs($this->admin())->postJson('/catatan-pos/' . $article->id, [
+            'body' => 'Catatan umum tanpa tanda.',
+        ]);
+
+        $response->assertStatus(201);
+        $response->assertJsonPath('note.quote', null);
+        $response->assertJsonPath('note.mark_start', null);
+        $response->assertJsonPath('note.mark_end', null);
+    }
+
+    public function test_rentang_tanda_terbalik_ditolak(): void
+    {
+        $article = $this->artikel();
+
+        $response = $this->actingAs($this->admin())->postJson('/catatan-pos/' . $article->id, [
+            'body' => 'Rentang salah.',
+            'quote' => 'abc',
+            'mark_start' => 10,
+            'mark_end' => 10,
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertDatabaseCount('article_notes', 0);
+    }
+
+    public function test_body_wajib_diisi(): void
+    {
+        $response = $this->actingAs($this->admin())->postJson('/catatan-pos/' . $this->artikel()->id, [
+            'body' => '',
+        ]);
+
+        $response->assertStatus(422);
+        $this->assertDatabaseCount('article_notes', 0);
+    }
+
+    public function test_author_dan_editor_tidak_bisa_menulis_catatan(): void
+    {
+        $article = $this->artikel();
+
+        $this->actingAs($this->author())->postJson('/catatan-pos/' . $article->id, ['body' => 'Coba author.'])
+            ->assertRedirect(route('author.dashboard'));
+
+        $this->actingAs($this->editor())->postJson('/catatan-pos/' . $article->id, ['body' => 'Coba editor.'])
+            ->assertRedirect(route('editor.dashboard'));
+
+        $this->assertDatabaseCount('article_notes', 0);
+    }
+
+    public function test_pengguna_publik_ditolak_menulis_catatan(): void
+    {
+        $publik = User::where('email', 'freejpgtopng1@gmail.com')->first();
+
+        $this->actingAs($publik)->postJson('/catatan-pos/' . $this->artikel()->id, ['body' => 'Coba publik.'])
+            ->assertStatus(403);
+
+        $this->assertDatabaseCount('article_notes', 0);
+    }
+
+    public function test_guest_ditolak_menulis_catatan(): void
+    {
+        $this->postJson('/catatan-pos/' . $this->artikel()->id, ['body' => 'Coba guest.'])
+            ->assertStatus(401);
+
+        $this->assertDatabaseCount('article_notes', 0);
+    }
+
+    public function test_catatan_tampil_untuk_staf_dan_tersembunyi_untuk_publik(): void
+    {
+        $article = $this->artikel();
+        $teks = strip_tags($article->content);
+        $quote = 'vape narkotika senilai Rp 34,9 miliar';
+        $start = strpos($teks, $quote);
+
+        ArticleNote::create([
+            'article_id' => $article->id,
+            'user_id' => $this->admin()->id,
+            'body' => 'Tolong perbaiki kalimat pembuka paragraf ini.',
+            'quote' => $quote,
+            'mark_start' => $start,
+            'mark_end' => $start + strlen($quote),
+        ]);
+
+        // Cek halaman publik lebih dulu: actingAs bertahan sepanjang test,
+        // jadi permintaan guest harus terjadi sebelum login staf.
+        $publik = $this->get($this->urlDetail($article));
+        $publik->assertStatus(200);
+        $publik->assertDontSee('Tolong perbaiki kalimat pembuka paragraf ini.');
+        $publik->assertDontSee('catatanDrawer', false);
+
+        $staf = $this->actingAs($this->author())->get($this->urlDetail($article));
+        $staf->assertStatus(200);
+        $staf->assertSee('Tolong perbaiki kalimat pembuka paragraf ini.');
+        $staf->assertSee('Admin BNNK');
+        $staf->assertSee('id="catatanEmpty" hidden', false);
+        $staf->assertSee('id="catatanBarCount"', false);
+
+        $this->assertSame(1, ArticleNote::count());
+    }
+
+    public function test_admin_menghapus_tanda_tanpa_menghapus_catatan(): void
+    {
+        $article = $this->artikel();
+        $note = ArticleNote::create([
+            'article_id' => $article->id,
+            'user_id' => $this->admin()->id,
+            'body' => 'Catatan dengan tanda.',
+            'quote' => 'vape narkotika',
+            'mark_start' => 10,
+            'mark_end' => 23,
+        ]);
+
+        $response = $this->actingAs($this->admin())
+            ->deleteJson('/catatan-pos/' . $article->id . '/notes/' . $note->id . '/tanda');
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('ok', true);
+
+        $this->assertDatabaseHas('article_notes', [
+            'id' => $note->id,
+            'body' => 'Catatan dengan tanda.',
+            'quote' => null,
+            'mark_start' => null,
+            'mark_end' => null,
+        ]);
+    }
+
+    public function test_hapus_tanda_ditolak_untuk_non_admin(): void
+    {
+        $article = $this->artikel();
+        $note = ArticleNote::create([
+            'article_id' => $article->id,
+            'user_id' => $this->admin()->id,
+            'body' => 'Catatan dengan tanda.',
+            'quote' => 'vape narkotika',
+            'mark_start' => 10,
+            'mark_end' => 23,
+        ]);
+        $url = '/catatan-pos/' . $article->id . '/notes/' . $note->id . '/tanda';
+
+        $this->deleteJson($url)->assertStatus(401);
+
+        $publik = User::where('email', 'freejpgtopng1@gmail.com')->first();
+        $this->actingAs($publik)->deleteJson($url)->assertStatus(403);
+
+        $this->actingAs($this->author())->deleteJson($url)->assertRedirect(route('author.dashboard'));
+        $this->actingAs($this->editor())->deleteJson($url)->assertRedirect(route('editor.dashboard'));
+
+        $this->assertDatabaseHas('article_notes', ['id' => $note->id, 'quote' => 'vape narkotika']);
+    }
+
+    public function test_hapus_tanda_milik_artikel_lain_ditolak(): void
+    {
+        $article = $this->artikel();
+        $lain = Article::where('id', '!=', $article->id)->first();
+        $note = ArticleNote::create([
+            'article_id' => $lain->id,
+            'user_id' => $this->admin()->id,
+            'body' => 'Catatan artikel lain.',
+            'quote' => 'abc',
+            'mark_start' => 0,
+            'mark_end' => 3,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->deleteJson('/catatan-pos/' . $article->id . '/notes/' . $note->id . '/tanda')
+            ->assertStatus(404);
+
+        $this->assertDatabaseHas('article_notes', ['id' => $note->id, 'quote' => 'abc']);
+    }
+
+    public function test_admin_menghapus_chat_catatan(): void
+    {
+        $article = $this->artikel();
+        $note = ArticleNote::create([
+            'article_id' => $article->id,
+            'user_id' => $this->admin()->id,
+            'body' => 'Chat yang akan dihapus.',
+            'quote' => 'vape narkotika',
+            'mark_start' => 10,
+            'mark_end' => 23,
+        ]);
+
+        $response = $this->actingAs($this->admin())
+            ->deleteJson('/catatan-pos/' . $article->id . '/notes/' . $note->id);
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('ok', true);
+        $this->assertDatabaseMissing('article_notes', ['id' => $note->id]);
+    }
+
+    public function test_hapus_chat_ditolak_untuk_non_admin(): void
+    {
+        $article = $this->artikel();
+        $note = ArticleNote::create([
+            'article_id' => $article->id,
+            'user_id' => $this->admin()->id,
+            'body' => 'Chat terlindungi.',
+        ]);
+        $url = '/catatan-pos/' . $article->id . '/notes/' . $note->id;
+
+        $this->deleteJson($url)->assertStatus(401);
+
+        $publik = User::where('email', 'freejpgtopng1@gmail.com')->first();
+        $this->actingAs($publik)->deleteJson($url)->assertStatus(403);
+
+        $this->actingAs($this->author())->deleteJson($url)->assertRedirect(route('author.dashboard'));
+        $this->actingAs($this->editor())->deleteJson($url)->assertRedirect(route('editor.dashboard'));
+
+        $this->assertDatabaseHas('article_notes', ['id' => $note->id]);
+    }
+
+    public function test_hapus_chat_milik_artikel_lain_ditolak(): void
+    {
+        $article = $this->artikel();
+        $lain = Article::where('id', '!=', $article->id)->first();
+        $note = ArticleNote::create([
+            'article_id' => $lain->id,
+            'user_id' => $this->admin()->id,
+            'body' => 'Chat artikel lain.',
+        ]);
+
+        $this->actingAs($this->admin())
+            ->deleteJson('/catatan-pos/' . $article->id . '/notes/' . $note->id)
+            ->assertStatus(404);
+
+        $this->assertDatabaseHas('article_notes', ['id' => $note->id]);
+    }
+}

@@ -1,25 +1,9 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 
 @section('title', 'Kelola Akun Petugas - BNN Kota Banjarmasin')
 
 @section('content')
 <div class="admin-page-container">
-
-    @if(session('success'))
-        <div class="admin-alert admin-alert-success mb-3">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>{{ session('success') }}</span>
-            <button type="button" class="admin-alert-close">&times;</button>
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="admin-alert admin-alert-error mb-3">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            <span>{{ $errors->first() }}</span>
-            <button type="button" class="admin-alert-close">&times;</button>
-        </div>
-    @endif
 
     <div class="admin-header-controls">
         <form action="{{ route('admin.dashboard') }}" method="GET" id="filter-petugas-form" class="w-100">
@@ -50,8 +34,6 @@
                         <select name="role" id="role-select" class="admin-select">
                             <option value="Semua Akun Petugas" {{ $selectedRole === 'Semua Akun Petugas' || $selectedRole === 'all' ? 'selected' : '' }}>Semua Akun Petugas</option>
                             <option value="admin" {{ strtolower($selectedRole) === 'admin' ? 'selected' : '' }}>Admin</option>
-                            <option value="editor" {{ strtolower($selectedRole) === 'editor' ? 'selected' : '' }}>Editor</option>
-                            <option value="author" {{ strtolower($selectedRole) === 'author' ? 'selected' : '' }}>Author</option>
                         </select>
                     </div>
 
@@ -97,67 +79,52 @@
                                 <div class="th-sort-wrapper" id="thSortWrapper" title="Klik untuk mengurutkan (Terlama / Terbaru)">
                                     <span class="th-sort-label">Dibuat sejak</span>
                                     <div class="sort-arrows-group">
-                                        <button type="button" 
-                                                class="sort-arrow-btn sort-arrow-up {{ $sortOrder === 'asc' ? 'active' : '' }}" 
+                                        <button type="button"
+                                                class="sort-arrow-btn sort-arrow-up {{ $sortOrder === 'asc' ? 'active' : '' }}"
                                                 data-sort-order="asc"
                                                 title="Saring dari yang terlama">&#9650;</button>
-                                        <button type="button" 
-                                                class="sort-arrow-btn sort-arrow-down {{ $sortOrder === 'desc' ? 'active' : '' }}" 
+                                        <button type="button"
+                                                class="sort-arrow-btn sort-arrow-down {{ $sortOrder === 'desc' ? 'active' : '' }}"
                                                 data-sort-order="desc"
                                                 title="Saring dari yang terbaru">&#9660;</button>
                                     </div>
                                 </div>
                             </th>
-                            <th class="col-aksi">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="tableBodyContent">
-                        @php $rowIndex = 0; @endphp
                         @forelse($users as $user)
-                            <tr class="{{ $rowIndex % 2 === 0 ? 'row-odd' : 'row-even' }}" data-timestamp="{{ $user->raw_timestamp ?? 0 }}">
-                                <td class="cell-nama">{{ $user->name }}</td>
+                            <tr data-timestamp="{{ $user->raw_timestamp ?? 0 }}">
+                                <td class="cell-nama">
+                                    <div class="author-title-block">
+                                        <span class="admin-cell-title">{{ $user->name }}</span>
+                                        <div class="author-row-actions">
+                                            <button type="button"
+                                                    class="btn-edit"
+                                                    data-user-id="{{ $user->id }}"
+                                                    data-user-name="{{ $user->name }}"
+                                                    data-user-email="{{ $user->email }}"
+                                                    data-user-role="{{ strtolower($user->role->name ?? 'author') }}">Edit Akun</button>
+                                            <span class="author-row-action-sep">|</span>
+                                            <button type="button"
+                                                    class="btn-delete action-danger"
+                                                    data-user-id="{{ $user->id }}"
+                                                    data-user-name="{{ $user->name }}">Hapus Akun</button>
+                                        </div>
+                                    </div>
+                                </td>
                                 <td class="cell-email">{{ $user->email }}</td>
                                 <td class="cell-role">{{ ucfirst($user->role->name ?? 'Staff') }}</td>
                                 <td class="cell-date">{{ $user->formatted_created_at ?? $user->created_at->format('d F Y') }}</td>
-                                <td class="cell-aksi">
-                                    <button type="button" 
-                                            class="admin-action-btn btn-edit" 
-                                            title="Edit Akun"
-                                            data-user-id="{{ $user->id }}"
-                                            data-user-name="{{ $user->name }}"
-                                            data-user-email="{{ $user->email }}"
-                                            data-user-role="{{ strtolower($user->role->name ?? 'author') }}">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </button>
-                                    <button type="button" 
-                                            class="admin-action-btn btn-delete" 
-                                            title="Hapus Akun"
-                                            data-user-id="{{ $user->id }}"
-                                            data-user-name="{{ $user->name }}">
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
-                                </td>
                             </tr>
-                            @php $rowIndex++; @endphp
                         @empty
-                            <tr class="row-odd">
-                                <td colspan="5" class="text-center py-4 text-muted">
-                                    Tidak ada akun petugas yang cocok dengan kriteria pencarian / filter.
+                            <tr>
+                                <td colspan="4" class="author-empty-cell">
+                                    <i class="fa-regular fa-user"></i>
+                                    <span>Tidak ada akun petugas yang cocok dengan kriteria pencarian / filter.</span>
                                 </td>
                             </tr>
-                            @php $rowIndex++; @endphp
                         @endforelse
-
-                        {{-- Baris Filler Zebra Striping untuk Menjaga Kerapian Tampilan Persis Sesuai Mockup (Total 8 Baris) --}}
-                        @for($i = $rowIndex; $i < max(8, $rowIndex + 4); $i++)
-                            <tr class="filler-row {{ $i % 2 === 0 ? 'row-odd' : 'row-even' }}">
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                            </tr>
-                        @endfor
                     </tbody>
                 </table>
             </div>
@@ -189,20 +156,18 @@
             <div class="admin-modal-body">
                 <div class="admin-form-group">
                     <label for="create_name" class="admin-form-label">Nama Petugas</label>
-                    <input type="text" name="name" id="create_name" class="admin-form-input" required placeholder="Contoh: Author BNNK">
+                    <input type="text" name="name" id="create_name" class="admin-form-input" required placeholder="Masukkan Nama Petugas">
                 </div>
 
                 <div class="admin-form-group">
                     <label for="create_email" class="admin-form-label">Alamat Email</label>
-                    <input type="email" name="email" id="create_email" class="admin-form-input" required placeholder="Contoh: authorbnnk@gmail.com">
+                    <input type="email" name="email" id="create_email" class="admin-form-input" required placeholder="Masukkan Alamat Email">
                 </div>
 
                 <div class="admin-form-group">
                     <label for="create_role" class="admin-form-label">Role Akun</label>
                     <select name="role" id="create_role" class="admin-form-select" required>
-                        <option value="admin">Admin</option>
-                        <option value="editor">Editor</option>
-                        <option value="author" selected>Author</option>
+                        <option value="admin" selected>Admin</option>
                     </select>
                 </div>
 
@@ -219,7 +184,7 @@
 
             <div class="admin-modal-footer">
                 <button type="button" class="admin-modal-btn btn-secondary" data-modal-close="modalTambahAkun">Batal</button>
-                <button type="submit" class="admin-modal-btn btn-primary-green">Simpan Akun</button>
+                <button type="submit" class="admin-modal-btn btn-primary-green">Tambahkan Akun</button>
             </div>
         </form>
     </div>
@@ -253,8 +218,6 @@
                     <label for="edit_role" class="admin-form-label">Role Akun</label>
                     <select name="role" id="edit_role" class="admin-form-select" required>
                         <option value="admin">Admin</option>
-                        <option value="editor">Editor</option>
-                        <option value="author">Author</option>
                     </select>
                 </div>
 
@@ -291,14 +254,12 @@
             @csrf
             @method('DELETE')
             <div class="admin-modal-body py-3">
-                <p class="text-secondary mb-1">Apakah Anda yakin ingin menghapus akun petugas berikut?</p>
-                <p class="fw-bold text-dark fs-5 mb-0" id="hapus_user_name">-</p>
-                <p class="text-muted small mt-2 mb-0">Tindakan ini tidak dapat dibatalkan.</p>
+                <p class="text-secondary mb-0">Apakah Anda yakin ingin menghapus akun petugas berikut?</p>
             </div>
 
             <div class="admin-modal-footer">
                 <button type="button" class="admin-modal-btn btn-secondary" data-modal-close="modalHapusAkun">Batal</button>
-                <button type="submit" class="admin-modal-btn btn-primary-red">Ya, Hapus Akun</button>
+                <button type="submit" class="admin-modal-btn btn-primary-red">Ya</button>
             </div>
         </form>
     </div>

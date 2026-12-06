@@ -9,6 +9,16 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
+    <!-- Anti-flicker Tema Warna Dashboard Admin -->
+    <script>
+        (function() {
+            try {
+                const savedTheme = localStorage.getItem('admin_theme_color') || 'default';
+                document.documentElement.setAttribute('data-admin-theme', savedTheme);
+            } catch (e) {}
+        })();
+    </script>
+
     <!-- Styles & Scripts Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -18,26 +28,50 @@
     <header class="admin-topbar">
         <div class="admin-topbar-left">
             <a href="{{ route('admin.dashboard') }}" class="admin-topbar-brand">
-                <img src="{{ asset('images/assets/public/logo/bnn-250x250.avif') }}" alt="Logo BNN" class="admin-topbar-logo">
-                <div class="admin-topbar-title">
-                    <span class="admin-instansi-name">Badan Narkotika Nasional</span>
-                    <span class="admin-instansi-sub">Kota Banjarmasin</span>
-                </div>
+                <img 
+                    id="bnn-logo"
+                    src="{{ asset('images/assets/public/logo/logo-bnn-kota-new.avif') }}" 
+                    alt="Badan Narkotika Nasional Kota Banjarmasin"
+                    width="230px"
+                    height="auto"
+                    class="me-2 logo-transition"
+                >
             </a>
         </div>
 
         <div class="admin-topbar-right">
-            <div class="admin-profile-badge">
-                <div class="admin-profile-avatar">
-                    <img src="{{ asset('images/assets/public/icon/icon-manager.png') }}" alt="Admin BNNK" class="admin-profile-img">
-                </div>
-                <div class="admin-profile-text">
-                    <span class="admin-greeting">Selamat datang kembali,</span>
-                    <span class="admin-username">{{ Auth::user()->name ?? 'Admin BNNK' }}</span>
-                </div>
-            </div>
+            @include('layouts.partials.staff-topbar-profile', [
+                'avatarIcon' => 'images/assets/public/icon/icon-manager.png',
+                'fallbackName' => 'admin-bnnk',
+            ])
         </div>
     </header>
+
+    <!-- Notifikasi mengambang: konsisten dengan dashboard admin/author/editor -->
+    @if(session('success') || session('error') || $errors->any())
+        <div class="notif-flash-layer" id="notifFlashLayer">
+            <div class="notif-flash-stack">
+                @if(session('success'))
+                    <div class="notif-flash notif-sukses" role="status">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                @endif
+                @if(session('error'))
+                    <div class="notif-flash notif-gagal" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>{{ session('error') }}</span>
+                    </div>
+                @endif
+                @if($errors->any() && !session('error'))
+                    <div class="notif-flash notif-gagal" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>{{ $errors->first() }}</span>
+                    </div>
+                @endif
+            </div>
+        </div>
+    @endif
 
     <!-- Admin Content Layout: Sidebar + Main Area -->
     <div class="admin-layout">
@@ -56,41 +90,25 @@
                         <span>Kelola Akun Petugas</span>
                     </a>
 
-                    <div class="admin-nav-dropdown-item {{ request()->routeIs('admin.statistik.*') ? 'open' : '' }}">
-                        <a href="{{ route('admin.statistik.berita') }}" class="admin-nav-link admin-nav-parent {{ request()->routeIs('admin.statistik.*') ? 'active' : '' }}" id="btnToggleStatistik">
-                            <img src="{{ asset('images/assets/public/icon/icon-statistic.png') }}" alt="" class="admin-nav-icon-img">
-                            <span>Lihat Statistik Unggahan</span>
-                        </a>
-                        <div class="admin-nav-submenu" id="submenuStatistik" style="{{ request()->routeIs('admin.statistik.*') ? 'display: flex;' : 'display: none;' }}">
-                            <a href="{{ route('admin.statistik.berita') }}" class="admin-submenu-link {{ request()->routeIs('admin.statistik.berita') ? 'active' : '' }}">
-                                <span>Berita Satuan Kerja</span>
-                            </a>
-                            <a href="{{ route('admin.statistik.lhkpn') }}" class="admin-submenu-link {{ request()->routeIs('admin.statistik.lhkpn') ? 'active' : '' }}">
-                                <span>LHKPN</span>
-                            </a>
-                        </div>
-                    </div>
+                    <a href="{{ route('admin.statistik.berita') }}" class="admin-nav-link {{ request()->routeIs('admin.statistik.berita*', 'admin.statistik.laporan*') ? 'active' : '' }}">
+                        <img src="{{ asset('images/assets/public/icon/icon-statistic.png') }}" alt="" class="admin-nav-icon-img">
+                        <span>Lihat Unggahan</span>
+                    </a>
 
-                    <a href="{{ route('admin.dashboard') }}#pengaturan" class="admin-nav-link">
+                    <a href="{{ route('admin.statistik.perkembangan') }}" class="admin-nav-link {{ request()->routeIs('admin.statistik.perkembangan*') ? 'active' : '' }}">
+                        <img src="{{ asset('images/assets/public/icon/icon-perkembangan.png') }}" alt="" class="admin-nav-icon-img">
+                        <span>Lihat Statistik Perkembangan</span>
+                    </a>
+
+                    <a href="{{ route('admin.pengaturan.theme') }}" class="admin-nav-link {{ request()->routeIs('admin.pengaturan.*') ? 'active' : '' }}">
                         <img src="{{ asset('images/assets/public/icon/icon-settings-gear.png') }}" alt="" class="admin-nav-icon-img">
                         <span>Pengaturan</span>
                     </a>
 
-                    <a href="{{ route('admin.dashboard') }}#kontak" class="admin-nav-link">
+                    <a href="{{ route('admin.layanan-kontak.index') }}" class="admin-nav-link {{ request()->routeIs('admin.layanan-kontak.*') ? 'active' : '' }}">
                         <img src="{{ asset('images/assets/public/icon/icon-mail.png') }}" alt="" class="admin-nav-icon-img">
                         <span>Layanan Kontak</span>
                     </a>
-                </div>
-
-                <!-- Group Menu Bawah: Keluar Akun -->
-                <div class="admin-nav-footer">
-                    <form action="{{ route('masuk.logout') }}" method="POST" id="logout-backoffice-form">
-                        @csrf
-                        <button type="submit" class="admin-logout-btn">
-                            <i class="fa-solid fa-arrow-right-from-bracket admin-logout-icon"></i>
-                            <span>Keluar Akun</span>
-                        </button>
-                    </form>
                 </div>
             </nav>
         </aside>

@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
@@ -30,10 +31,10 @@ class DashboardController extends Controller
 
     public function index(Request $request)
     {
-        // Query akun petugas staf (Admin, Editor, Author)
+        // Query akun petugas staf (hanya role admin gabungan, tidak menyertakan super_admin)
         $query = User::whereHas('role', function ($q) {
-            $q->whereIn('name', ['admin', 'editor', 'author']);
-        })->with('role');
+            $q->where('name', 'admin');
+        })->where('id', '!=', Auth::id())->with('role');
 
         // Filter Pencarian Teks
         if ($request->filled('search')) {
@@ -85,7 +86,7 @@ class DashboardController extends Controller
             $user->raw_timestamp = $d->timestamp;
         }
 
-        $roles = Role::whereIn('name', ['admin', 'editor', 'author'])->get();
+        $roles = Role::where('name', 'admin')->get();
 
         // Dropdown values
         $selectedRole = $request->input('role', 'Semua Akun Petugas');

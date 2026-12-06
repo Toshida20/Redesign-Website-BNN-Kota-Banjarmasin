@@ -1,0 +1,26 @@
+/* Cerminan .lhkpn-accordion-* di app.css untuk iframe editor: halaman author tidak
+   memuat app.css ke dalam editor, jadi aturan ini disalin agar akordeon poster tampil
+   sama seperti di halaman publik. Selektornya sengaja tanpa pembungkus .mce-content-body
+   supaya hanya dipakai lewat content_style editor. */
+.lhkpn-accordion { margin-bottom: 1.5rem; text-align: start; }
+.lhkpn-accordion-item { margin-bottom: 12px; }
+.lhkpn-accordion-toggle { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 0; background-color: #f4f4f6; color: #555555; font-size: 14px; text-align: start; cursor: pointer; border-radius: 4px; user-select: none; }
+.lhkpn-accordion-toggle:hover { background-color: #eceef1; }
+.lhkpn-accordion-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background-color: #c9ccd1; color: #ffffff; font-size: 11px; }
+.lhkpn-accordion-panel { display: none; margin-top: 0; padding: 8px; border: 1px solid #dfe3e8; border-radius: 0 0 4px 4px; background-color: #ffffff; }
+.lhkpn-accordion-img { display: block; width: 100%; height: auto; }
+.lhkpn-accordion-item.is-open .lhkpn-accordion-panel { display: block !important; }
+.lhkpn-accordion-item:not(.is-open) .lhkpn-accordion-panel { display: none !important; }
+.lhkpn-accordion-item.is-open .lhkpn-accordion-toggle { background-color: #12447f !important; color: #ffffff !important; border-radius: 4px 4px 0 0; }
+.lhkpn-accordion-item.is-open .lhkpn-accordion-icon { background-color: #ffffff !important; color: #12447f !important; }
+.lhkpn-accordion:has(+ .lhkpn-accordion) { margin-bottom: 0; }
+
+/* Judul poster hanya tampil sebagai kolom isian selama author menyunting; aturan ini hidup di iframe editor saja,
+   sehingga pratinjau, terbitan, dan draf membacanya sebagai teks biasa. Warnanya mengikuti state akordeon:
+   biru muda selagi poster terbuka, abu-abu selagi tertutup. */
+.lhkpn-accordion-tahun { display: inline-block; min-width: 160px; padding: 4px 12px; border: 1px solid #9fc3ea; border-radius: 6px; background-color: #dce9f7; color: #0f4c81; font-weight: 600; font-size: 14px; line-height: 1.4; text-align: start; cursor: text; outline: none; user-select: text; -webkit-user-select: text; }
+.lhkpn-accordion-item:not(.is-open) .lhkpn-accordion-tahun { border-color: #c9ccd1; background-color: #e5e9ef; color: #4b5563; }
+.lhkpn-accordion-tahun:hover { border-color: #6fa3d8; }
+.lhkpn-accordion-item:not(.is-open) .lhkpn-accordion-tahun:hover { border-color: #9aa1ab; }
+.lhkpn-accordion-tahun:focus { border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .35); }
+.lhkpn-accordion-item:not(.is-open) .lhkpn-accordion-tahun:focus { border-color: #6b7280; box-shadow: 0 0 0 3px rgba(107, 114, 128, .25); }

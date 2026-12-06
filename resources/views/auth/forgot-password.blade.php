@@ -34,7 +34,7 @@
             <div class="login-card {{ $errors->any() ? 'has-error' : '' }}">
                 <div class="login-header-text">
                     <h2 class="welcome-title" style="margin-top: 55px;">Lupa Kata Sandi<br>Akun Anda?</h2>
-                    <p style="font-size: 13px; color: #666; margin-top: 10px; line-height: 1.5;">Masukkan email akun Anda. Kami akan mengirimkan link tautan untuk mengatur ulang kata sandi.</p>
+                    <p style="font-size: 13px; color: #666; margin-top: 10px; line-height: 1.5;">Masukkan email akun Anda. Kami akan mengirimkan kode OTP 5 digit untuk mengatur ulang kata sandi.</p>
                 </div>
 
                 <form method="POST" autocomplete="off" action="{{ route('password.email') }}" id="forgotPasswordForm">
@@ -63,7 +63,7 @@
                         @endif
                     </div>
 
-                    <button type="submit" class="btn-masuk" style="margin-top: 30px; padding: 8px 22px; width: auto; font-size: 13px;">Kirim Link Reset Sandi</button>
+                    <button type="submit" class="btn-masuk" style="margin-top: 30px; padding: 8px 22px; width: auto; font-size: 13px;">Kirim Kode OTP</button>
 
                     <div class="register-link" style="margin-top: 18px;">
                         <a href="{{ route('login') }}">Ingat kata sandi?</a>

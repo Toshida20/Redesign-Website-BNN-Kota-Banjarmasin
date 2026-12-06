@@ -1,0 +1,40 @@
+/* Cerminan .birokrasi-accordion-* di app.css untuk iframe editor:
+   halaman author tidak memuat app.css ke dalam editor, jadi aturan ini disalin agar akordeon poster tampil
+   sama seperti di halaman publik. Selektornya sengaja tanpa pembungkus .mce-content-body
+   supaya hanya dipakai lewat content_style editor. */
+.birokrasi-accordion { max-width: 100%; width: 100%; margin: 0 auto 1.5rem; text-align: start; box-sizing: border-box; }
+.birokrasi-accordion-item { margin-bottom: 12px; }
+.birokrasi-accordion-toggle { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 0; background-color: #f4f4f6; color: #555555; font-size: 14px; text-align: start; cursor: pointer; border-radius: 0; user-select: none; box-sizing: border-box; }
+.birokrasi-accordion-toggle:hover { background-color: #eceef1; }
+.birokrasi-accordion-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background-color: #c9ccd1; color: #ffffff; font-size: 11px; }
+.birokrasi-accordion-panel { display: none; margin-top: 0; padding: 8px; border: 1px solid #dfe3e8; border-radius: 0; background-color: #ffffff; text-align: center; box-sizing: border-box; }
+.birokrasi-accordion-img { display: block; max-width: 100%; max-height: 420px; width: auto; height: auto; margin: 0 auto; object-fit: contain; }
+.birokrasi-accordion-item.is-open .birokrasi-accordion-panel { display: block !important; }
+.birokrasi-accordion-item:not(.is-open) .birokrasi-accordion-panel { display: none !important; }
+.birokrasi-accordion-item.is-open .birokrasi-accordion-toggle { background-color: #12447f !important; color: #ffffff !important; border-radius: 0; }
+.birokrasi-accordion-item.is-open .birokrasi-accordion-icon { background-color: #ffffff !important; color: #12447f !important; }
+.birokrasi-accordion:has(+ .birokrasi-accordion) { margin-bottom: 0; }
+
+/* Judul poster hanya tampil sebagai kolom isian selama author menyunting; aturan ini hidup di iframe editor saja,
+   sehingga pratinjau, terbitan, dan draf membacanya sebagai teks biasa. Warnanya mengikuti state akordeon:
+   biru muda selagi poster terbuka, abu-abu selagi tertutup. */
+.birokrasi-accordion-tahun { display: inline-block; min-width: 160px; min-height: 28px; padding: 4px 12px; border: 1px solid #9fc3ea; border-radius: 6px; background-color: #dce9f7; color: #0f4c81; font-weight: 600; font-size: 14px; line-height: 1.4; text-align: start; cursor: text; outline: none; user-select: text; -webkit-user-select: text; box-sizing: border-box; }
+.birokrasi-accordion-tahun:empty::before { content: attr(data-placeholder); color: #64748b; font-weight: 500; pointer-events: none; }
+.birokrasi-accordion-tahun:focus:empty::before { content: ""; }
+.birokrasi-accordion-item:not(.is-open) .birokrasi-accordion-tahun { border-color: #c9ccd1; background-color: #e5e9ef; color: #4b5563; }
+.birokrasi-accordion-tahun:hover { border-color: #6fa3d8; }
+.birokrasi-accordion-item:not(.is-open) .birokrasi-accordion-tahun:hover { border-color: #9aa1ab; }
+.birokrasi-accordion-tahun:focus { border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .35); }
+.birokrasi-accordion-item:not(.is-open) .birokrasi-accordion-tahun:focus { border-color: #6b7280; box-shadow: 0 0 0 3px rgba(107, 114, 128, .25); }
+
+/* Tautan Dokumen Birokrasi / PPID di dalam iframe editor */
+.ppid-doc-list { padding-left: 24px; margin-bottom: 0; }
+ul.ppid-doc-list { list-style-type: disc; }
+.ppid-doc-list li { margin-bottom: 10px; line-height: 1.6; }
+.ppid-doc-link { color: #004b93; font-size: 15px; font-weight: 500; text-decoration: none !important; display: inline-flex; align-items: center; gap: 9px; transition: color 0.25s ease; }
+.ppid-doc-link i { color: #dc2626; font-size: 20px; line-height: 1; flex-shrink: 0; }
+.ppid-doc-link i.icon-default-style,
+.ppid-doc-link i.fa-arrow-circle-o-down,
+.ppid-doc-link i.fa-circle-down { color: #004b93; font-size: 20px; line-height: 1; }
+.ppid-doc-link i.fa-file-word { color: #2563eb; font-size: 20px; line-height: 1; }
+.ppid-doc-link:hover { color: #64748b; text-decoration: none !important; }

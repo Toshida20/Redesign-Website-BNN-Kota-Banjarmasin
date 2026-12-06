@@ -27,11 +27,14 @@
         </a>
 
         <div class="brand-header-right">
-            <img src="{{ asset('images/assets/public/logo/bnn-250x250.avif') }}" alt="Logo BNN">
-            <div class="brand-text">
-                <strong>Badan Narkotika Nasional</strong>
-                <span>Kota Banjarmasin</span>
-            </div>
+            <img 
+                id="bnn-logo"
+                src="{{ asset('images/assets/public/logo/logo-bnn-kota-new.avif') }}" 
+                alt="Logo BNN"
+                width="230px"
+                height="auto"
+                class="me-2 logo-transition"
+            >
         </div>
     </div>
 

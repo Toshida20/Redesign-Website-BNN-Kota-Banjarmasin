@@ -57,7 +57,14 @@
                                 </div>
                             @endguest
 
-                            <form action="#" method="POST" class="kontak-form @guest form-blurred @endguest">
+                            @if(session('success'))
+                                <div class="alert alert-success d-flex align-items-center mb-3" style="background-color: #dcfce7; border: 1px solid #bbf7d0; color: #166534; border-radius: 8px; padding: 12px 16px; font-size: 13.5px;">
+                                    <i class="fa-solid fa-circle-check me-2" style="font-size: 16px;"></i>
+                                    <span>{{ session('success') }}</span>
+                                </div>
+                            @endif
+
+                            <form action="{{ route('kontak.store') }}" method="POST" class="kontak-form @guest form-blurred @endguest">
                                 @csrf
                                 <h2>Subyek</h2>
                                 <label>

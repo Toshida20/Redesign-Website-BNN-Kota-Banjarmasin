@@ -61,11 +61,43 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Memeriksa apakah akun merupakan staf internal (Admin, Editor, Author).
+     * Memeriksa apakah akun merupakan Super Admin (pengelola sistem & akun petugas).
+     */
+    public function isSuperAdmin(): bool
+    {
+        return strtolower($this->role?->name ?? '') === 'super_admin';
+    }
+
+    /**
+     * Memeriksa apakah akun merupakan Admin (gabungan Editor & Author).
+     */
+    public function isAdmin(): bool
+    {
+        return strtolower($this->role?->name ?? '') === 'admin';
+    }
+
+    /**
+     * Memeriksa apakah akun memiliki hak akses Editor (role admin).
+     */
+    public function isEditor(): bool
+    {
+        return $this->isAdmin();
+    }
+
+    /**
+     * Memeriksa apakah akun memiliki hak akses Author (role admin).
+     */
+    public function isAuthor(): bool
+    {
+        return $this->isAdmin();
+    }
+
+    /**
+     * Memeriksa apakah akun merupakan staf internal (Super Admin, Admin).
      */
     public function isStaff(): bool
     {
-        return in_array(strtolower($this->role?->name ?? ''), ['admin', 'editor', 'author'], true);
+        return in_array(strtolower($this->role?->name ?? ''), ['super_admin', 'admin'], true);
     }
 
     /**
@@ -77,18 +109,30 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Kirim notifikasi reset kata sandi menggunakan Mailable kustom BNN.
-     *
-     * @param string $token
-     * @return void
+     * Path relatif foto profil default berdasarkan role pengguna.
+     * - User biasa  → photo-profile-default-user.avif
+     * - Staff (Admin, Editor, Author) → photo-profile-default-petugas.avif
      */
-    public function sendPasswordResetNotification($token): void
+    public function getDefaultAvatarPath(): string
     {
-        $url = route('password.reset', [
-            'token' => $token,
-            'email' => $this->getEmailForPasswordReset(),
-        ]);
+        return $this->isStaff()
+            ? 'images/assets/public/logo/photo-profile-default-petugas.avif'
+            : 'images/assets/public/logo/photo-profile-default-user.avif';
+    }
 
-        \Illuminate\Support\Facades\Mail::to($this->email)->send(new \App\Mail\ResetPasswordMail($url));
+    /**
+     * URL lengkap foto profil default berdasarkan role pengguna.
+     */
+    public function getDefaultAvatarUrl(): string
+    {
+        return asset($this->getDefaultAvatarPath());
+    }
+
+    /**
+     * URL foto profil aktif (avatar kustom atau default sesuai role).
+     */
+    public function getAvatarUrl(): string
+    {
+        return $this->avatar ? asset($this->avatar) : $this->getDefaultAvatarUrl();
     }
 }

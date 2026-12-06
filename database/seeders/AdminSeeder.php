@@ -13,9 +13,8 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
 
+        $superAdminRole = Role::firstOrCreate(['name' => 'super_admin']);
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
-        $editorRole = Role::firstOrCreate(['name' => 'editor']);
-        $authorRole = Role::firstOrCreate(['name' => 'author']);
 
         $createdDate = '2026-10-20 08:00:00';
 
@@ -23,9 +22,9 @@ class AdminSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@bnnk.go.id'],
             [
-                'name' => 'Admin BNNK',
+                'name' => 'admin-bnnk',
                 'password' => Hash::make('password123'),
-                'role_id' => $adminRole->id,
+                'role_id' => $superAdminRole->id,
                 'email_verified_at' => now(),
                 'is_active' => true,
                 'created_at' => $createdDate,
@@ -35,9 +34,9 @@ class AdminSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'editor@bnnk.go.id'],
             [
-                'name' => 'Editor BNNK',
+                'name' => 'editor-bnnk',
                 'password' => Hash::make('password123'),
-                'role_id' => $editorRole->id,
+                'role_id' => $adminRole->id,
                 'email_verified_at' => now(),
                 'is_active' => true,
                 'created_at' => $createdDate,
@@ -47,22 +46,22 @@ class AdminSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'author@bnnk.go.id'],
             [
-                'name' => 'Author BNNK',
+                'name' => 'author-bnn',
                 'password' => Hash::make('password123'),
-                'role_id' => $authorRole->id,
+                'role_id' => $adminRole->id,
                 'email_verified_at' => now(),
                 'is_active' => true,
                 'created_at' => $createdDate,
             ]
         );
 
-        // Akun staf persis sesuai mockup dashboard admin (dengan timestamp urut)
+        // Akun staf persis sesuai konfigurasi terbaru
         User::updateOrCreate(
-            ['email' => 'adminbnnk@gmail.com'],
+            ['email' => 'freejpgtopng1@gmail.com'],
             [
-                'name' => 'Admin BNNK',
+                'name' => 'admin-bnnk',
                 'password' => Hash::make('password123'),
-                'role_id' => $adminRole->id,
+                'role_id' => $superAdminRole->id,
                 'email_verified_at' => now(),
                 'is_active' => true,
                 'created_at' => '2026-10-20 08:00:00',
@@ -70,11 +69,11 @@ class AdminSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'editorbnnk@gmail.com'],
+            ['email' => 'freejpgtopng2@gmail.com'],
             [
-                'name' => 'Editor BNNK',
+                'name' => 'editor-bnnk',
                 'password' => Hash::make('password123'),
-                'role_id' => $editorRole->id,
+                'role_id' => $adminRole->id,
                 'email_verified_at' => now(),
                 'is_active' => true,
                 'created_at' => '2026-10-20 08:30:00',
@@ -82,26 +81,14 @@ class AdminSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'authorbnnk1@gmail.com'],
+            ['email' => 'freejpgtopng3@gmail.com'],
             [
-                'name' => 'Author BNNK',
+                'name' => 'author-bnn',
                 'password' => Hash::make('password123'),
-                'role_id' => $authorRole->id,
+                'role_id' => $adminRole->id,
                 'email_verified_at' => now(),
                 'is_active' => true,
                 'created_at' => '2026-10-20 09:00:00',
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'authorbnnk2@gmail.com'],
-            [
-                'name' => 'Author BNNK',
-                'password' => Hash::make('password123'),
-                'role_id' => $authorRole->id,
-                'email_verified_at' => now(),
-                'is_active' => true,
-                'created_at' => '2026-10-20 09:30:00',
             ]
         );
     }

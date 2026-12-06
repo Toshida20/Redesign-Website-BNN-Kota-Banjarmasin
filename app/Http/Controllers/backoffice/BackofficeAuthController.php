@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\backoffice;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Support\Password;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,8 +18,10 @@ class BackofficeAuthController extends Controller
         if (Auth::check()) {
             $user = Auth::user();
             $roleName = strtolower($user->role->name ?? '');
-            if (in_array($roleName, ['admin', 'editor', 'author'], true)) {
+            if ($roleName === 'super_admin') {
                 return redirect()->route('admin.dashboard');
+            } elseif ($roleName === 'admin') {
+                return redirect()->route('author.dashboard');
             }
         }
 
@@ -40,14 +44,16 @@ class BackofficeAuthController extends Controller
         $fieldType = filter_var($credentials['login'], FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
         $remember = $request->boolean('remember');
 
-        if (Auth::attempt([$fieldType => $credentials['login'], 'password' => $credentials['password']], $remember)) {
+        $user = User::whereRaw('LOWER(' . $fieldType . ') = ?', [strtolower($credentials['login'])])->first();
+
+        if ($user && Password::check($credentials['password'], $user->password)) {
+            Auth::login($user, $remember);
             $request->session()->regenerate();
 
-            $user = Auth::user();
             $roleName = strtolower($user->role->name ?? '');
 
             // Pastikan hanya role internal yang bisa masuk lewat portal ini
-            if (!in_array($roleName, ['admin', 'editor', 'author'], true)) {
+            if (!in_array($roleName, ['super_admin', 'admin'], true)) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
@@ -57,8 +63,19 @@ class BackofficeAuthController extends Controller
                 ])->onlyInput('login');
             }
 
-            // Sesuai arahan: arahkan staf ke dashboard admin
-            return redirect()->intended(route('admin.dashboard'))->with('success', 'Selamat datang, ' . $user->name . ' (' . ucfirst($roleName) . ')');
+            // Arahkan ke dashboard masing-masing sesuai hak akses role
+            $intended = session()->get('url.intended');
+
+            if ($roleName === 'admin') {
+                if ($intended && (str_contains($intended, '/admin') || (!str_contains($intended, '/author') && !str_contains($intended, '/editor')))) {
+                    session()->forget('url.intended');
+                }
+                return redirect()->intended(route('author.dashboard'))
+                    ->with('success', 'Selamat datang, ' . $user->name . ' (Admin)');
+            } else {
+                return redirect()->intended(route('admin.dashboard'))
+                    ->with('success', 'Selamat datang, ' . $user->name . ' (Super Admin)');
+            }
         }
 
         return back()->withErrors([
@@ -71,6 +88,10 @@ class BackofficeAuthController extends Controller
      */
     public function logout(Request $request)
     {
+        if (Auth::check()) {
+            \App\Models\ContentNotificationRead::markAllAsSeen(Auth::user());
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

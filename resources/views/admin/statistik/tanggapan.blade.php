@@ -1,29 +1,51 @@
 @extends('layouts.admin')
 
-@section('title', 'Tanggapan Berita - BNN Kota Banjarmasin')
+@php
+    $isLaporanMode = $isLaporan ?? false;
+    $labelJenis = $isLaporanMode ? 'Laporan' : 'Berita';
+    $isSuperAdmin = auth()->user()?->isSuperAdmin() ?? false;
+    $filterAction = $isSuperAdmin
+        ? ($isLaporanMode
+            ? route('admin.statistik.laporan.tanggapan', $article->id)
+            : route('admin.statistik.berita.tanggapan', $article->id))
+        : ($isLaporanMode
+            ? route('author.birokrasi.tanggapan', $article->id)
+            : route('author.articles.tanggapan', $article->id));
+    $backUrl = $isSuperAdmin
+        ? ($isLaporanMode
+            ? route('admin.statistik.berita', ['jenis' => 'laporan'])
+            : route('admin.statistik.berita'))
+        : ($isLaporanMode
+            ? route('author.birokrasi.index')
+            : route('author.dashboard'));
+    $featuredImg = $isLaporanMode
+        ? \App\Http\Controllers\ReformasiBirokrasiController::gambarUtama($article)
+        : \App\Http\Controllers\BeritaController::gambarUtama($article);
+@endphp
+
+@section('title', 'Tanggapan ' . $labelJenis . ' - BNN Kota Banjarmasin')
 
 @section('content')
 <div class="admin-page-container">
 
-    @if(session('success'))
-        <div class="admin-alert admin-alert-success mb-3">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>{{ session('success') }}</span>
-            <button type="button" class="admin-alert-close">&times;</button>
-        </div>
-    @endif
-
     <div class="admin-header-controls">
-        <form action="{{ route('admin.statistik.berita.tanggapan', $article->id) }}" method="GET" id="filter-tanggapan-form" class="w-100">
+        <form action="{{ $filterAction }}" method="GET" id="filter-tanggapan-form" class="w-100">
             
             <input type="hidden" name="order" id="sort-order-input" value="{{ $sortOrder }}">
 
             <div class="admin-controls-top-row">
                 <div class="d-flex align-items-center gap-2">
-                    <a href="{{ route('admin.statistik.berita') }}" class="admin-back-circle-btn" title="Kembali ke Statistik Berita">
+                    <a href="{{ $backUrl }}" class="admin-back-circle-btn" title="Kembali ke Unggahan">
                         <i class="fa-solid fa-circle-arrow-left"></i>
                     </a>
-                    <h1 class="admin-page-heading mb-0">Tanggapan Berita</h1>
+                    <h1 class="admin-page-heading mb-0">Tanggapan {{ $labelJenis }}</h1>
+                </div>
+            </div>
+
+            <div class="tanggapan-title-search-row">
+                <div class="admin-article-title-row">
+                    <img src="{{ $featuredImg }}" alt="{{ $article->title }}" class="tanggapan-title-thumb">
+                    <h2 class="tanggapan-article-title">{{ strtoupper($article->title) }}</h2>
                 </div>
 
                 <div class="admin-search-wrapper">
@@ -40,16 +62,11 @@
                 </div>
             </div>
 
-            <div class="admin-article-title-row">
-                <a href="javascript:void(0)" class="article-title-link article-title-detail-link" title="Detail Berita Satuan Kerja">
-                    {{ strtoupper($article->title) }}
-                </a>
-            </div>
-
             <div class="admin-controls-bottom-row">
                 <div class="admin-filters-group">
                     <div class="admin-select-wrapper">
                         <select name="bulan" id="bulan-select" class="admin-select">
+                            <option value="0" {{ $selectedBulan === 0 ? 'selected' : '' }}>Semua Bulan</option>
                             @foreach($bulanList as $num => $namaBulan)
                                 <option value="{{ $num }}" {{ $selectedBulan === $num ? 'selected' : '' }}>{{ $namaBulan }}</option>
                             @endforeach
@@ -69,16 +86,20 @@
                     </button>
                 </div>
 
-                {{-- Pagination Controls (Kanan Atas) Sesuai Mockup --}}
-                <div class="admin-pagination-group">
-                    <a href="{{ $comments->url(1) }}" class="admin-page-nav-btn {{ $comments->onFirstPage() ? 'disabled' : '' }}" title="Halaman Pertama">&laquo;</a>
-                    <a href="{{ $comments->previousPageUrl() ?? 'javascript:void(0)' }}" class="admin-page-nav-btn {{ $comments->onFirstPage() ? 'disabled' : '' }}" title="Halaman Sebelumnya">&lsaquo;</a>
-                    
-                    <div class="admin-page-current-box">{{ $comments->currentPage() }}</div>
-                    <span class="admin-page-total-label">dari {{ max(12, $comments->lastPage()) }}</span>
+                {{-- Paginasi standar author --}}
+                <div class="author-pagination-wrapper">
+                    <span class="author-page-count">{{ $comments->total() }} Tanggapan</span>
 
-                    <a href="{{ $comments->nextPageUrl() ?? 'javascript:void(0)' }}" class="admin-page-nav-btn {{ !$comments->hasMorePages() ? 'disabled' : '' }}" title="Halaman Selanjutnya">&rsaquo;</a>
-                    <a href="{{ $comments->url($comments->lastPage()) }}" class="admin-page-nav-btn {{ !$comments->hasMorePages() ? 'disabled' : '' }}" title="Halaman Terakhir">&raquo;</a>
+                    <a href="{{ $comments->onFirstPage() ? 'javascript:void(0)' : $comments->url(1) }}" class="author-page-btn {{ $comments->onFirstPage() ? 'disabled' : '' }}" title="Halaman Pertama">&laquo;</a>
+                    <a href="{{ $comments->previousPageUrl() ?? 'javascript:void(0)' }}" class="author-page-btn {{ $comments->onFirstPage() ? 'disabled' : '' }}" title="Halaman Sebelumnya">&lsaquo;</a>
+
+                    <span class="author-page-indicator">
+                        <input type="text" value="{{ $comments->currentPage() }}" class="author-page-num" readonly>
+                        <span class="author-page-total">dari {{ max(1, $comments->lastPage()) }}</span>
+                    </span>
+
+                    <a href="{{ $comments->nextPageUrl() ?? 'javascript:void(0)' }}" class="author-page-btn {{ !$comments->hasMorePages() ? 'disabled' : '' }}" title="Halaman Selanjutnya">&rsaquo;</a>
+                    <a href="{{ $comments->hasMorePages() ? $comments->url($comments->lastPage()) : 'javascript:void(0)' }}" class="author-page-btn {{ !$comments->hasMorePages() ? 'disabled' : '' }}" title="Halaman Terakhir">&raquo;</a>
                 </div>
             </div>
         </form>
@@ -91,68 +112,53 @@
                 <table class="admin-data-table" id="adminDataTable">
                     <thead>
                         <tr>
-                            <th style="width: 28%;">Alamat Email</th>
-                            <th style="width: 40%;">Pesan Tanggapan</th>
-                            <th style="width: 18%;">
+                            <th style="width: 30%;">Alamat Email</th>
+                            <th style="width: 48%;">Pesan Tanggapan</th>
+                            <th style="width: 22%;">
                                 <div class="th-sort-wrapper" id="thSortWrapper" title="Klik untuk mengurutkan (Terlama / Terbaru)">
                                     <span class="th-sort-label">Dibuat sejak</span>
                                     <div class="sort-arrows-group">
-                                        <button type="button" 
-                                                class="sort-arrow-btn sort-arrow-up {{ $sortOrder === 'asc' ? 'active' : '' }}" 
+                                        <button type="button"
+                                                class="sort-arrow-btn sort-arrow-up {{ $sortOrder === 'asc' ? 'active' : '' }}"
                                                 data-sort-order="asc"
                                                 title="Saring dari yang terlama">&#9650;</button>
-                                        <button type="button" 
-                                                class="sort-arrow-btn sort-arrow-down {{ $sortOrder === 'desc' ? 'active' : '' }}" 
+                                        <button type="button"
+                                                class="sort-arrow-btn sort-arrow-down {{ $sortOrder === 'desc' ? 'active' : '' }}"
                                                 data-sort-order="desc"
                                                 title="Saring dari yang terbaru">&#9660;</button>
                                     </div>
                                 </div>
                             </th>
-                            <th style="width: 14%;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="tableBodyContent">
-                        @php $rowIndex = 0; @endphp
                         @forelse($comments as $comment)
-                            <tr class="{{ $rowIndex % 2 === 0 ? 'row-odd' : 'row-even' }}" data-timestamp="{{ $comment->raw_timestamp ?? 0 }}">
-                                <td>{{ $comment->user->email ?? 'anonim@gmail.com' }}</td>
+                            <tr data-timestamp="{{ $comment->raw_timestamp ?? 0 }}">
+                                <td>
+                                    <div class="author-title-block">
+                                        <span class="admin-cell-title">{{ $comment->user->email ?? 'Tidak diketahui' }}</span>
+                                        @if($isSuperAdmin)
+                                            <div class="author-row-actions">
+                                                <button type="button"
+                                                        class="btn-delete-tanggapan action-danger"
+                                                        data-comment-id="{{ $comment->id }}"
+                                                        data-comment-email="{{ $comment->user->email ?? 'Pengguna' }}"
+                                                        data-delete-url="{{ $isLaporanMode ? route('admin.statistik.laporan.tanggapan.destroy', $comment) : route('admin.statistik.tanggapan.destroy', $comment) }}">Hapus Tanggapan</button>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </td>
                                 <td>{{ $comment->body }}</td>
                                 <td>{{ $comment->formatted_created_at }}</td>
-                                <td>
-                                    <button type="button" 
-                                            class="admin-action-btn btn-delete btn-delete-tanggapan" 
-                                            title="Hapus Tanggapan"
-                                            data-comment-id="{{ $comment->id }}"
-                                            data-comment-email="{{ $comment->user->email ?? 'Pengguna' }}">
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
-                                    <button type="button" 
-                                            class="admin-action-btn btn-pink-mail" 
-                                            title="Fitur Kirim Pesan Segera Hadir" 
-                                            disabled>
-                                        <i class="fa-solid fa-envelope"></i>
-                                    </button>
-                                </td>
                             </tr>
-                            @php $rowIndex++; @endphp
                         @empty
-                            <tr class="row-odd">
-                                <td colspan="4" class="text-center py-4 text-muted">
-                                    Belum ada tanggapan untuk berita ini.
+                            <tr>
+                                <td colspan="3" class="author-empty-cell">
+                                    <i class="fa-regular fa-comments"></i>
+                                    <span>Belum ada tanggapan untuk {{ strtolower($labelJenis) }} ini.</span>
                                 </td>
                             </tr>
-                            @php $rowIndex++; @endphp
                         @endforelse
-
-                        {{-- Baris Filler Zebra Striping untuk Menjaga Kerapian Tampilan Sesuai Mockup (Total 8 Baris) --}}
-                        @for($i = $rowIndex; $i < max(8, $rowIndex + 4); $i++)
-                            <tr class="filler-row {{ $i % 2 === 0 ? 'row-odd' : 'row-even' }}">
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                            </tr>
-                        @endfor
                     </tbody>
                 </table>
             </div>
@@ -169,6 +175,7 @@
 
 </div>
 
+@if($isSuperAdmin)
 <!-- MODAL HAPUS TANGGAPAN -->
 <div id="modalHapusTanggapan" class="admin-modal-backdrop" style="display: none;">
     <div class="admin-modal-card admin-modal-card-sm">
@@ -183,17 +190,16 @@
             @csrf
             @method('DELETE')
             <div class="admin-modal-body py-3">
-                <p class="text-secondary mb-1">Apakah Anda yakin ingin menghapus pesan tanggapan dari:</p>
-                <p class="fw-bold text-dark fs-6 mb-0" id="hapus_comment_email">-</p>
-                <p class="text-muted small mt-2 mb-0">Tindakan ini tidak dapat dibatalkan.</p>
+                <p class="text-secondary mb-0">Apakah Anda yakin ingin menghapus tanggapan ini?</p>
             </div>
 
             <div class="admin-modal-footer">
                 <button type="button" class="admin-modal-btn btn-secondary" data-modal-close="modalHapusTanggapan">Batal</button>
-                <button type="submit" class="admin-modal-btn btn-primary-red">Ya, Hapus</button>
+                <button type="submit" class="admin-modal-btn btn-primary-red">Ya</button>
             </div>
         </form>
     </div>
 </div>
+@endif
 
 @endsection

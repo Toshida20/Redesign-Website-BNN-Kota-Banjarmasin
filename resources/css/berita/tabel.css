@@ -1,0 +1,79 @@
+:is(.article-body, .mce-content-body) table * {
+    box-sizing: content-box;
+}
+
+:is(.article-body, .mce-content-body) table {
+    box-sizing: border-box;
+    border-collapse: collapse;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #333;
+    background-color: #fff;
+    text-align: start;
+}
+
+:is(.article-body, .mce-content-body) table :is(thead, tbody, tfoot, tr) {
+    border: 0 none;
+}
+
+:is(.article-body, .mce-content-body) table th {
+    text-align: center;
+}
+
+:is(.article-body, .mce-content-body) table caption {
+    caption-side: top;
+    text-align: center;
+    color: inherit;
+    padding: 0;
+}
+
+:is(.article-body, .mce-content-body) table:not([cellpadding]) :is(td, th) {
+    padding: 6.4px;
+}
+
+/* Tabel lama memakai atribut border tanpa gaya sel tersimpan. */
+:is(.article-body, .mce-content-body) table[border]:not([border="0"]):not([style*="border-width"]) :is(td, th) {
+    border-width: 1px;
+}
+
+:is(.article-body, .mce-content-body) table[border]:not([border="0"]):not([style*="border-style"]) :is(td, th) {
+    border-style: solid;
+}
+
+:is(.article-body, .mce-content-body) table[border]:not([border="0"]):not([style*="border-color"]) :is(td, th) {
+    border-color: #ccc;
+}
+
+:is(.article-body, .mce-content-body) table p {
+    margin: 1em 0;
+}
+
+:is(.article-body, .mce-content-body) table :is(h1, h2, h3, h4, h5, h6) {
+    font-family: inherit;
+    font-weight: bold;
+    line-height: inherit;
+    color: inherit;
+}
+
+:is(.article-body, .mce-content-body) table h1 { font-size: 2em; margin: .67em 0; }
+:is(.article-body, .mce-content-body) table h2 { font-size: 1.5em; margin: .83em 0; }
+:is(.article-body, .mce-content-body) table h3 { font-size: 1.17em; margin: 1em 0; }
+:is(.article-body, .mce-content-body) table h4 { font-size: 1em; margin: 1.33em 0; }
+:is(.article-body, .mce-content-body) table h5 { font-size: .83em; margin: 1.67em 0; }
+:is(.article-body, .mce-content-body) table h6 { font-size: .67em; margin: 2.33em 0; }
+
+:is(.article-body, .mce-content-body) table :is(ul, ol) {
+    margin: 1em 0;
+    padding-left: 40px;
+}
+
+:is(.article-body, .mce-content-body) table li {
+    margin: 0;
+}
+
+:is(.article-body, .mce-content-body) table img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0;
+    margin: 0;
+}

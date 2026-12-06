@@ -38,9 +38,7 @@
             <div class="mb-3">
                 <label for="role" class="admin-form-label">Role Akun</label>
                 <select name="role" id="role" class="admin-form-select" required>
-                    <option value="admin" {{ old('role', strtolower($user->role->name ?? '')) === 'admin' ? 'selected' : '' }}>Admin</option>
-                    <option value="editor" {{ old('role', strtolower($user->role->name ?? '')) === 'editor' ? 'selected' : '' }}>Editor</option>
-                    <option value="author" {{ old('role', strtolower($user->role->name ?? '')) === 'author' ? 'selected' : '' }}>Author</option>
+                    <option value="admin" {{ old('role', strtolower($user->role->name ?? 'admin')) === 'admin' ? 'selected' : '' }}>Admin</option>
                 </select>
             </div>
 

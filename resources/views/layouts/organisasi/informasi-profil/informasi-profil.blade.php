@@ -8,7 +8,7 @@
     
     @include('layouts.main.navigation-bar.main-media-social')
     
-    <div class="profil-wrapper">
+    <div class="profil-wrapper page-informasi-profil">
 
         <nav class="profil-sidebar" aria-label="Navigasi informasi profil">
 
@@ -67,7 +67,7 @@
 
                     <p>Sejalan dengan hal tersebut, maka pada tahun 2011 Perda Kota Banjarmasin tentang Struktur Organisasi Tata Kelola (SOTK) BNK Banjarmasin dinyatakan tidak berlaku lagi sesuai dengan Peraturan Daerah Kota Banjarmasin Nomor 26 Tahun 2011 tentang pencabutan Peraturan Daerah Nomor 28 Tahun 2008 tentang SOTK BNK Banjarmasin. Hal itu disebabkan karena berlakunya Undang-Undang Nomor 35 Tahun 2009 tentang Narkotika sebagai pengganti Undang-Undang Nomor 22 Tahun 1997 dan Peraturan Presiden Nomor 23 Tahun 2010 tentang Badan Narkotika Nasional (BNN), serta Peraturan Presiden Nomor 83 Tahun 2007 tentang BNN, BNNP, BNNKab/Kota, maka itulah yang menjadi dasar lahirnya Badan Narkotika Nasional Kota Banjarmasin, dan didukung oleh Peraturan Presiden Nomor 23 Tahun 2010 tentang BNN serta Peraturan Kepala BNN RI No. 4 pada Tahun 2010 tentang SOTK BNNP dan BNNKab/Kota secara langsung menjadi instansi vertikal. Berdasarkan hal tersebut, maka BNN Kota Banjarmasin resmi dibentuk pada bulan November 2011 sampai dengan sekarang.</p>
 
-                    <p>Badan Narkotika Nasional Kota Banjarmasin sebagai instansi vertikal Badan Narkotika Nasional di daerah Kota Banjarmasin, BNN Kota Banjarmasin mempunyai tugas dan fungsi melaksanakan Pencegahan dan Pemberantasan Penyalahgunaan dan Peredaran Gelap Narkotika (P4GN) di Kota Banjarmasin. Badan Narkotika Nasional Kota Banjarmasin melakukan koordinasi dengan pihak terkait yang berada dilingkungan Kota Banjarmasin baik dilingkungan pemerintah maupun swasta untuk menyatukan visi dan misi dalam memerangi pengedaran gelap narkotika di Kota Banjarmasin.</p>
+                    <p class="mb-0">Badan Narkotika Nasional Kota Banjarmasin sebagai instansi vertikal Badan Narkotika Nasional di daerah Kota Banjarmasin, BNN Kota Banjarmasin mempunyai tugas dan fungsi melaksanakan Pencegahan dan Pemberantasan Penyalahgunaan dan Peredaran Gelap Narkotika (P4GN) di Kota Banjarmasin. Badan Narkotika Nasional Kota Banjarmasin melakukan koordinasi dengan pihak terkait yang berada dilingkungan Kota Banjarmasin baik dilingkungan pemerintah maupun swasta untuk menyatukan visi dan misi dalam memerangi pengedaran gelap narkotika di Kota Banjarmasin.</p>
                 </div>
             </section>
 
@@ -88,7 +88,7 @@
                         Sejalan dengan hal tersebut di atas, organisasi pelaksana harian BNK Banjarmasin terdiri dari:
                     </p>
 
-                    <ol style="text-align: left; padding-left: 20px;">
+                    <ol class="mb-0" style="text-align: left; padding-left: 20px;">
                         <li>Pencegahan</li>
                         <li>Pemberdayaan Masyarakat</li>
                         <li>Rehabilitasi (Penjangkauan dan Pendampingan)</li>
@@ -116,7 +116,7 @@
                         Adapun tugas dari BNN Kota Banjarmasin adalah sebagai berikut:
                     </p>
 
-                    <ol style="text-align: left; padding-left: 20px;">
+                    <ol class="mb-0" style="text-align: left; padding-left: 20px;">
                         <li>Mencegah dan memberantas penyalahgunaan dan peredaran gelap narkotika dan prekusor narkotika.</li>
                         <li>Berkoordinasi dengan Kepala Kepolisian daerah dalam pencegahan dan pemberantasan penyalahgunaan dan peredaran gelap narkotika dan prekusor narkotika.</li>
                         <li>Meningkatkan kemampuan lembaga rehabiltasi medis dan rehabilitasi sosial pecandu narkotika baik yang diselenggarakan oleh pemerintah maupun masyarakat.</li>
@@ -131,7 +131,7 @@
                         Selain mempunyai tugas, BNN Kota Banjarmasin juga mempunyai fungsi antara lain:
                     </p>
 
-                    <ol style="text-align: left; padding-left: 20px;">
+                    <ol class="mb-0" style="text-align: left; padding-left: 20px;">
                         <li>Penyusunan dan perumusan kebijakan nasional di bidang pencegahan dan pemberantasan penyalahgunaan dan peredaran gelap narkotika, psikotropika dan prekursor serta bahan adiktif lainnya kecuali bahan adiktif untuk tembakau dan alkohol yang selanjutnya disingkat dengan P4GN.</li>
                         <li>Penyusunan perencanaan, program dan anggaran BNN Kota Banjarmasin.</li>
                         <li>Penyusunan dan perumusan kebijakan teknis pencegahan, pemberdayaan masyarakat, pemberantasan, rehabilitasi, hukum dan kerjasama di bidang P4GN.</li>

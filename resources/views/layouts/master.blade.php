@@ -22,7 +22,11 @@
     <div class="transition-layer layer-3"></div>
 </div>
 
-@include('layouts.main.navigation-bar.main')
+{{-- Navbar utama disembunyikan pada sesi "lihat" petugas (pratinjau berita murni);
+     flag disetel oleh halaman detail dan diteruskan Blade ke layout ini. --}}
+@if(! ($lihatPetugas ?? false))
+    @include('layouts.main.navigation-bar.main')
+@endif
 
 <main>
     @yield('content')

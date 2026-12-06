@@ -21,7 +21,8 @@ class AdminDashboardTest extends TestCase
     public function test_guest_cannot_access_admin_dashboard(): void
     {
         $response = $this->get('/admin/dashboard');
-        $response->assertRedirect('/login');
+        $response->assertStatus(404);
+        $response->assertSee('Page Not Found');
     }
 
     public function test_admin_dashboard_renders_identical_to_mockup(): void
@@ -41,7 +42,7 @@ class AdminDashboardTest extends TestCase
         // Sidebar Menus
         $response->assertSee('Kembali ke Beranda');
         $response->assertSee('Kelola Akun Petugas');
-        $response->assertSee('Lihat Statistik Unggahan');
+        $response->assertSee('Lihat Unggahan');
         $response->assertSee('Pengaturan');
         $response->assertSee('Layanan Kontak');
         $response->assertSee('Keluar Akun');
@@ -61,10 +62,11 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('Alamat Email');
         $response->assertSee('Role');
         $response->assertSee('Dibuat sejak');
-        $response->assertSee('Aksi');
 
-        // User accounts matching mockup
-        $response->assertSee('adminbnnk@gmail.com');
+        // Pastikan akun admin sendiri TIDAK muncul di daftar kelola akun petugas
+        $response->assertDontSee('adminbnnk@gmail.com');
+
+        // Akun petugas (Editor & Author) tetap muncul
         $response->assertSee('Editor BNNK');
         $response->assertSee('editorbnnk@gmail.com');
         $response->assertSee('authorbnnk1@gmail.com');
@@ -114,17 +116,56 @@ class AdminDashboardTest extends TestCase
         $responseAsc = $this->actingAs($admin)->get('/admin/dashboard?order=asc');
         $responseAsc->assertStatus(200);
         $contentAsc = $responseAsc->getContent();
-        $posAdmin = strpos($contentAsc, 'adminbnnk@gmail.com');
+        $posEditor = strpos($contentAsc, 'editorbnnk@gmail.com');
         $posAuthor2 = strpos($contentAsc, 'authorbnnk2@gmail.com');
-        $this->assertTrue($posAdmin < $posAuthor2, 'Pada order asc, adminbnnk (terlama) harus muncul sebelum authorbnnk2');
+        $this->assertTrue($posEditor < $posAuthor2, 'Pada order asc, editorbnnk (terlama) harus muncul sebelum authorbnnk2');
 
         // 2. Sort Descending (Terbaru)
         $responseDesc = $this->actingAs($admin)->get('/admin/dashboard?order=desc');
         $responseDesc->assertStatus(200);
         $contentDesc = $responseDesc->getContent();
         $posDescAuthor2 = strpos($contentDesc, 'authorbnnk2@gmail.com');
-        $posDescAdmin = strpos($contentDesc, 'adminbnnk@gmail.com');
-        $this->assertTrue($posDescAuthor2 < $posDescAdmin, 'Pada order desc, authorbnnk2 (terbaru) harus muncul sebelum adminbnnk');
+        $posDescEditor = strpos($contentDesc, 'editorbnnk@gmail.com');
+        $this->assertTrue($posDescAuthor2 < $posDescEditor, 'Pada order desc, authorbnnk2 (terbaru) harus muncul sebelum editorbnnk');
+    }
+
+    public function test_admin_and_own_account_do_not_appear_on_petugas_list(): void
+    {
+        $admin = User::where('email', 'adminbnnk@gmail.com')->first();
+
+        $response = $this->actingAs($admin)->get('/admin/dashboard');
+
+        $response->assertStatus(200);
+        // Pastikan akun admin sendiri maupun role admin tidak tampil dalam daftar kelola petugas
+        $response->assertDontSee('adminbnnk@gmail.com');
+        $response->assertDontSee('admin@bnnk.go.id');
+    }
+
+    public function test_admin_cannot_edit_or_delete_admin_account_via_petugas_management(): void
+    {
+        $admin = User::where('email', 'adminbnnk@gmail.com')->first();
+        $otherAdmin = User::where('email', 'admin@bnnk.go.id')->first();
+
+        // Coba edit akun admin lain via form edit petugas
+        $responseEdit = $this->actingAs($admin)->get('/admin/users/' . $otherAdmin->id . '/edit');
+        $responseEdit->assertRedirect(route('admin.dashboard'));
+        $responseEdit->assertSessionHasErrors('user_error');
+
+        // Coba perbarui akun admin lain via form edit petugas
+        $responseUpdate = $this->actingAs($admin)->put('/admin/users/' . $otherAdmin->id, [
+            'name'  => 'Admin Diubah',
+            'email' => 'admin@bnnk.go.id',
+            'role'  => 'author',
+        ]);
+        $responseUpdate->assertRedirect(route('admin.dashboard'));
+        $responseUpdate->assertSessionHasErrors('user_error');
+
+        // Coba hapus akun admin lain via form hapus petugas
+        $responseDelete = $this->actingAs($admin)->delete('/admin/users/' . $otherAdmin->id);
+        $responseDelete->assertRedirect(route('admin.dashboard'));
+        $responseDelete->assertSessionHasErrors('delete_error');
+
+        $this->assertDatabaseHas('users', ['id' => $otherAdmin->id]);
     }
 
     public function test_scrollpad_and_sort_arrows_elements_are_rendered(): void

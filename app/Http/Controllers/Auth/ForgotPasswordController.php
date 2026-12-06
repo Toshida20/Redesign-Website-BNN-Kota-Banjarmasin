@@ -3,26 +3,30 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Auth\Events\PasswordReset;
+use App\Models\User;
+use App\Services\OtpService;
+use App\Support\Password as PasswordHash;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
 class ForgotPasswordController extends Controller
 {
+    public function __construct(protected OtpService $otpService)
+    {
+    }
+
     /**
-     * Tampilkan formulir permintaan link reset kata sandi (input email).
+     * Tampilkan formulir permintaan reset kata sandi (input email).
      */
-    public function showLinkRequestForm()
+    public function showEmailForm()
     {
         return view('auth.forgot-password');
     }
 
     /**
-     * Kirim email berisi link tautan reset kata sandi ke user.
+     * Kirim email berisi kode OTP reset kata sandi (5 digit, berlaku 2 menit).
      */
-    public function sendResetLinkEmail(Request $request)
+    public function sendResetOtp(Request $request)
     {
         $request->validate([
             'email' => ['required', 'string', 'email', 'exists:users,email'],
@@ -32,75 +36,162 @@ class ForgotPasswordController extends Controller
             'email.exists'   => 'Alamat email ini tidak terdaftar dalam sistem.',
         ]);
 
-        // Mengirimkan email berisi link reset token resmi dari Laravel
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        $user = User::where('email', $request->email)->first();
+        $code = $this->otpService->generateOtp();
 
-        if ($status === Password::RESET_LINK_SENT) {
-            return back()->with('status', 'Link tautan reset kata sandi telah dikirimkan ke email Anda! Silakan cek kotak masuk atau folder spam.');
+        session([
+            'pending_password_reset' => [
+                'user_id'        => $user->id,
+                'email'          => $user->email,
+                'otp'            => $code,
+                'otp_expires_at' => now()->addMinutes(2)->timestamp,
+            ],
+        ]);
+
+        $this->otpService->sendResetOtpMail($user->email, $code);
+
+        return redirect()->route('password.verify')->with('status', 'Kode OTP telah dikirim. Cek kotak masuk atau spam.');
+    }
+
+    /**
+     * Tampilkan halaman input kode OTP reset kata sandi.
+     */
+    public function showVerifyForm()
+    {
+        if (!session()->has('pending_password_reset')) {
+            return redirect()->route('password.request');
         }
 
-        return back()->withInput($request->only('email'))->withErrors([
-            'email' => __($status),
+        $pending = session('pending_password_reset');
+
+        return view('auth.reset-verify', [
+            'email'     => $pending['email'],
+            'expiresAt' => $pending['otp_expires_at'],
         ]);
     }
 
     /**
-     * Tampilkan formulir pembuatan kata sandi baru ketika link di email diklik.
+     * Verifikasi kode OTP yang dimasukkan user.
      */
-    public function showResetForm(Request $request, $token = null)
+    public function verifyOtp(Request $request)
     {
-        return view('auth.reset-password')->with([
-            'token' => $token ?? $request->route('token'),
-            'email' => $request->query('email', old('email')),
+        $request->validate([
+            'code'   => 'required|array|size:5',
+            'code.*' => 'required|string|size:1',
         ]);
+
+        if (!session()->has('pending_password_reset')) {
+            return redirect()->route('password.request');
+        }
+
+        $pending = session('pending_password_reset');
+        $code = implode('', $request->input('code'));
+
+        if ($pending['otp'] === $code && now()->timestamp <= $pending['otp_expires_at']) {
+            session([
+                'password_reset_verified' => [
+                    'user_id'    => $pending['user_id'],
+                    'expires_at' => now()->addMinutes(10)->timestamp,
+                ],
+            ]);
+            session()->forget('pending_password_reset');
+
+            return redirect()->route('password.verify.success');
+        }
+
+        return back()->withErrors(['code' => 'Kode verifikasi tidak valid atau sudah kadaluarsa.']);
     }
 
     /**
-     * Proses reset dan simpan kata sandi baru ke database.
+     * Kirim ulang kode OTP reset kata sandi ke email user.
+     */
+    public function resendOtp(Request $request)
+    {
+        if (!session()->has('pending_password_reset')) {
+            return redirect()->route('password.request');
+        }
+
+        $pending = session('pending_password_reset');
+        $code = $this->otpService->generateOtp();
+        $pending['otp'] = $code;
+        $pending['otp_expires_at'] = now()->addMinutes(2)->timestamp;
+        session(['pending_password_reset' => $pending]);
+
+        $this->otpService->sendResetOtpMail($pending['email'], $code);
+
+        return back()->with('resent', 'Kode OTP baru telah dikirim ke email Anda.');
+    }
+
+    /**
+     * Halaman verifikasi berhasil, otomatis lanjut ke halaman ubah kata sandi.
+     */
+    public function showVerifySuccess()
+    {
+        if (!$this->verifiedReset()) {
+            return redirect()->route('password.request');
+        }
+
+        return view('auth.reset-verify-success');
+    }
+
+    /**
+     * Tampilkan formulir kata sandi baru setelah OTP terverifikasi.
+     */
+    public function showResetForm()
+    {
+        if (!$this->verifiedReset()) {
+            return redirect()->route('password.request');
+        }
+
+        return view('auth.reset-password');
+    }
+
+    /**
+     * Simpan kata sandi baru dan akhiri sesi reset.
      */
     public function resetPassword(Request $request)
     {
+        $verified = $this->verifiedReset();
+
+        if (!$verified) {
+            return redirect()->route('password.request');
+        }
+
         $request->validate([
-            'token'    => ['required', 'string'],
-            'email'    => ['required', 'string', 'email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
-            'token.required'     => 'Token reset password tidak valid.',
-            'email.required'     => 'Alamat email wajib diisi.',
-            'email.email'        => 'Format email tidak valid.',
             'password.required'  => 'Kata sandi baru wajib diisi.',
             'password.min'       => 'Kata sandi minimal harus 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user, string $password) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                    'remember_token' => Str::random(60),
-                ])->save();
+        $user = User::findOrFail($verified['user_id']);
+        $user->forceFill([
+            'password'       => PasswordHash::hash($request->password),
+            'remember_token' => Str::random(60),
+        ])->save();
 
-                event(new PasswordReset($user));
-            }
-        );
+        session()->forget('password_reset_verified');
 
-        if ($status === Password::PASSWORD_RESET) {
-            return redirect()->route('password.reset.success');
-        }
-
-        return back()->withInput($request->only('email'))->withErrors([
-            'email' => __($status),
-        ]);
+        return redirect()->route('password.reset.success');
     }
 
     /**
-     * Tampilkan halaman notifikasi sukses reset password dengan animasi centang.
+     * Halaman notifikasi sukses reset password dengan animasi centang.
      */
     public function showResetSuccess()
     {
         return view('auth.reset-password-success');
+    }
+
+    protected function verifiedReset(): ?array
+    {
+        $verified = session('password_reset_verified');
+
+        if (!$verified || now()->timestamp > $verified['expires_at']) {
+            return null;
+        }
+
+        return $verified;
     }
 }

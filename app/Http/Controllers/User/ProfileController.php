@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Support\Password;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -40,8 +40,16 @@ class ProfileController extends Controller
 
         $user->name = $request->name;
 
+        // 0. Jika ada permintaan hapus foto profil
+        if ($request->input('delete_avatar') === '1' || $request->boolean('delete_avatar')) {
+            if ($user->avatar && Str::startsWith($user->avatar, 'storage/avatars/')) {
+                $oldPath = str_replace('storage/', '', $user->avatar);
+                Storage::disk('public')->delete($oldPath);
+            }
+            $user->avatar = null;
+        }
         // 1. Jika ada upload file dari perangkat
-        if ($request->hasFile('avatar')) {
+        elseif ($request->hasFile('avatar')) {
             // Hapus avatar lama jika ada di storage
             if ($user->avatar && Str::startsWith($user->avatar, 'storage/avatars/')) {
                 $oldPath = str_replace('storage/', '', $user->avatar);
@@ -77,11 +85,12 @@ class ProfileController extends Controller
 
         $user->save();
 
-        if ($request->ajax()) {
+        if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Profil berhasil diperbarui!',
-                'avatar'  => asset($user->avatar),
+                'avatar'  => $user->getAvatarUrl(),
+                'is_default' => empty($user->avatar),
                 'name'    => $user->name,
             ]);
         }
@@ -106,7 +115,7 @@ class ProfileController extends Controller
             'password.confirmed'        => 'Konfirmasi password baru tidak cocok.',
         ]);
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (!Password::check($request->current_password, $user->password)) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
@@ -116,7 +125,7 @@ class ProfileController extends Controller
             return back()->withErrors(['current_password' => 'Password saat ini yang Anda masukkan salah.'])->withInput();
         }
 
-        $user->password = Hash::make($request->password);
+        $user->password = Password::hash($request->password);
         $user->save();
 
         if ($request->expectsJson() || $request->ajax()) {

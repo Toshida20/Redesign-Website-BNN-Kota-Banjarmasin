@@ -1,0 +1,14 @@
+/* Aturan daftar dokumen PPID, disalin dari .ppid-doc-* di app.css. Iframe editor
+   tidak memuat app.css (content_css hanya Font Awesome), jadi cerminannya perlu
+   di sini supaya tautan berkas yang baru disisip terlihat sama seperti di
+   halaman publik /ppid. */
+.ppid-doc-list { padding-left: 24px; margin-bottom: 0; }
+ul.ppid-doc-list { list-style-type: disc; }
+.ppid-doc-list li { margin-bottom: 10px; line-height: 1.6; }
+.ppid-doc-link { color: #004b93; font-size: 15px; font-weight: 500; text-decoration: none !important; display: inline-flex; align-items: center; gap: 9px; transition: color 0.25s ease; }
+.ppid-doc-link i { color: #dc2626; font-size: 20px; line-height: 1; flex-shrink: 0; }
+.ppid-doc-link i.icon-default-style,
+.ppid-doc-link i.fa-arrow-circle-o-down,
+.ppid-doc-link i.fa-circle-down { color: #004b93; font-size: 20px; line-height: 1; }
+.ppid-doc-link i.fa-file-word { color: #2563eb; font-size: 20px; line-height: 1; }
+.ppid-doc-link:hover { color: #64748b; text-decoration: none !important; }

@@ -13,12 +13,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            MediaContohSeeder::class,
             RoleSeeder::class,
             AdminSeeder::class,
             BnnLeaderSeeder::class,
             PpidSeeder::class,
-            LhkpnSeeder::class,
-            StatisticSeeder::class,
         ]);
     }
 }

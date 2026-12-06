@@ -26,92 +26,68 @@
 <section class="gallery-section">
     <div class="gallery-container">
         <div class="main-carousel">
-            <div class="carousel-cell">
-                <img src="{{ asset('images/contents/unggahan/content-1-slideshow.avif') }}" alt="Foto kegiatan 1">
-            </div>
-            <div class="carousel-cell">
-                <img src="{{ asset('images/contents/unggahan/content-2-slideshow.avif') }}" alt="Foto kegiatan 2">
-            </div>
-            <div class="carousel-cell">
-                <img src="{{ asset('images/contents/unggahan/content-3-slideshow.avif') }}">
-            </div>
+            @if(isset($sliderList) && $sliderList->isNotEmpty())
+                @foreach($sliderList as $slider)
+                    <div class="carousel-cell">
+                        <img src="{{ asset($slider->image) }}" alt="{{ $slider->title ?? 'Foto Slider' }}">
+                        @if($slider->has_visit_button && !empty($slider->link_url))
+                            <div class="carousel-visit-overlay">
+                                <a href="{{ $slider->link_url }}" target="_blank" rel="noopener noreferrer" class="carousel-btn-kunjungi">
+                                    Kunjungi
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            @else
+                <div class="carousel-cell">
+                    <img src="{{ asset('storage/slider/bawaan/content-1-slideshow.avif') }}" alt="Foto kegiatan 1">
+                </div>
+                <div class="carousel-cell">
+                    <img src="{{ asset('storage/slider/bawaan/content-2-slideshow.avif') }}" alt="Foto kegiatan 2">
+                </div>
+                <div class="carousel-cell">
+                    <img src="{{ asset('storage/slider/bawaan/content-3-slideshow.avif') }}" alt="Foto kegiatan 3">
+                </div>
+            @endif
         </div>
     </div>
 </section>
 
-<!-- OUR SERVICE SECTION -->
-<div class="our-services" style="position: relative; z-index: 1; overflow: hidden;">
-    <img src="{{ asset('images/background/public/no-drug-background-4K.avif') }}" class="service-page-bg">
-    <div class="service-container">
-        <div class="click-service">
-            <div class="service-card">
-                <div class="service-icon">
-                    <image src="{{ asset('images/assets/public/icon/icon-surat.png') }}"
-                         alt="Icon Surat"
-                         width="60"
-                         height="60">
-                </div>
-                <h5>
-                    Pembuatan Surat Keterangan Hasil Pemeriksaan Narkotika (SKHPN)
-                </h5>
-            </div>
-        </div>
-        <div class="click-service">
-            <div class="service-card">
-                <div class="service-icon">
-                    <image src="{{ asset('images/assets/public/icon/icon-public.png') }}"
-                         alt="Icon Public"
-                         width="60"
-                         height="60">
-                </div>
-                <h5>
-                    Permohonan Sosialisasi P4GN
-                </h5>
-            </div>
-        </div>
-        <div class="click-service">
-            <div class="service-card">
-                <div class="service-icon">
-                    <image src="{{ asset('images/assets/public/icon/icon-pengaduan.png') }}"
-                         alt="Icon Pengaduan"
-                         width="60"
-                         height="60">
-                </div>
-                <h5>
-                    Layanan Pengaduan Masyarakat Mengenai P4GN
-                </h5>
-            </div>
-        </div>
-        <div class="click-service">
-            <div class="service-card">
-                <div class="service-icon">
-                    <image src="{{ asset('images/assets/public/icon/icon-rehabilitas.png') }}"
-                         alt="Icon Rehabilitasi"
-                         width="60"
-                         height="60">
-                </div>
-                <h5>
-                    Informasi Seputar Rehabilitasi
-                </h5>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- KEGIATAN KAMI SECTION -->
-<div class="kegiatan-kami" data-kegiatan='[
-    {"image":"/images/kegiatan/deteksi-dini-supir.jpeg",
-        "title":"Deteksi Dini Soppir Angkutan Dalam Rangka Arus Mudik",
-            "description":"Kegiatan Deteksi Dini Sopir Angkutan dalam Rangka Arus Mudik merupakan pemeriksaan kesehatan bagi sopir angkutan umum menjelang masa mudik, meliputi cek tekanan darah, gula darah, dan kondisi fisik lainnya. Kegiatan ini bertujuan memastikan sopir dalam keadaan sehat dan siap mengemudi, guna mencegah kecelakaan akibat kelelahan atau gangguan kesehatan selama perjalanan mudik."},
-    {"image":"/images/kegiatan/jumat-bersinar-smpn3.jpg",
-        "title":"Jumat Bersinar di SMPN 3 Banjarmasin",
-            "description":"Kegiatan edukasi dan sosialisasi bahaya narkoba kepada para siswa SMPN 3 Banjarmasin. Diharapkan dengan kegiatan ini, para pelajar dapat menjauhi narkoba dan fokus pada pendidikan mereka untuk masa depan yang lebih baik."},
-    {"image":"/images/kegiatan/rapat.jpeg",
-        "title":"Rapat Koordinasi BNN Kota Banjarmasin",
-            "description":"Rapat koordinasi rutin yang diselenggarakan oleh BNN Kota Banjarmasin guna membahas strategi dan evaluasi program Pencegahan dan Pemberantasan Penyalahgunaan dan Peredaran Gelap Narkotika (P4GN) di wilayah Kota Banjarmasin."},
-    {"image":"/images/kegiatan/jumat-bersinar-smpn3-foto2.jpeg",
-        "title":"Pelayanan Terpadu Keliling",
-            "description":"Pelayanan Terpadu Keliling Mobil Bungas BNN Kota Banjarmasin dalam rangka memberikan layanan informasi dan konsultasi kepada masyarakat luas secara langsung dan mudah dijangkau."}]'>
+@php
+    $formattedKegiatan = isset($kegiatanList) && $kegiatanList->isNotEmpty()
+        ? $kegiatanList->map(function ($k) {
+            return [
+                'image' => $k->image,
+                'title' => $k->title,
+                'description' => $k->description,
+            ];
+        })->values()
+        : [
+            [
+                "image" => "/storage/kegiatan/bawaan/deteksi-dini-supir.jpeg",
+                "title" => "Deteksi Dini Soppir Angkutan Dalam Rangka Arus Mudik",
+                "description" => "Kegiatan Deteksi Dini Sopir Angkutan dalam Rangka Arus Mudik merupakan pemeriksaan kesehatan bagi sopir angkutan umum menjelang masa mudik, meliputi cek tekanan darah, gula darah, dan kondisi fisik lainnya. Kegiatan ini bertujuan memastikan sopir dalam keadaan sehat dan siap mengemudi, guna mencegah kecelakaan akibat kelelahan atau gangguan kesehatan selama perjalanan mudik."
+            ],
+            [
+                "image" => "/storage/kegiatan/bawaan/jumat-bersinar-smpn3.jpg",
+                "title" => "Jumat Bersinar di SMPN 3 Banjarmasin",
+                "description" => "Kegiatan edukasi dan sosialisasi bahaya narkoba kepada para siswa SMPN 3 Banjarmasin. Diharapkan dengan kegiatan ini, para pelajar dapat menjauhi narkoba dan fokus pada pendidikan mereka untuk masa depan yang lebih baik."
+            ],
+            [
+                "image" => "/storage/kegiatan/bawaan/rapat.jpeg",
+                "title" => "Rapat Koordinasi BNN Kota Banjarmasin",
+                "description" => "Rapat koordinasi rutin yang diselenggarakan oleh BNN Kota Banjarmasin guna membahas strategi dan evaluasi program Pencegahan dan Pemberantasan Penyalahgunaan dan Peredaran Gelap Narkotika (P4GN) di wilayah Kota Banjarmasin."
+            ],
+            [
+                "image" => "/storage/kegiatan/bawaan/jumat-bersinar-smpn3-foto2.jpeg",
+                "title" => "Pelayanan Terpadu Keliling",
+                "description" => "Pelayanan Terpadu Keliling Mobil Bungas BNN Kota Banjarmasin dalam rangka memberikan layanan informasi dan konsultasi kepada masyarakat luas secara langsung dan mudah dijangkau."
+            ]
+        ];
+@endphp
+<div class="kegiatan-kami" data-kegiatan='@json($formattedKegiatan)'>
     
     <div id="kegiatan-bg" class="kegiatan-bg"></div>
     <div class="kegiatan-overlay"></div>
@@ -206,271 +182,97 @@
 </section>
 
 <!-- NEWS HIGHLIGHT SECTION -->
+@php
+    $sorotan = $sorotanList ?? collect();
+    $sorotanUtama = $sorotan->first();
+@endphp
+
+@if($sorotan->isNotEmpty())
 <section class="news-highlight">
-    <div id="news-bg-layer-old" class="news-highlight-bg" style="background-image: url('{{ asset('images/contents/Berita-1.jpeg') }}');"></div>
-    <div id="news-bg-layer" class="news-highlight-bg" style="background-image: url('{{ asset('images/contents/Berita-1.jpeg') }}'); transition: opacity 0.5s ease-in-out;"></div>
+    <div id="news-bg-layer-old" class="news-highlight-bg" style="background-image: url('{{ \App\Http\Controllers\BeritaController::gambarUtama($sorotanUtama) }}');"></div>
+    <div id="news-bg-layer" class="news-highlight-bg" style="background-image: url('{{ \App\Http\Controllers\BeritaController::gambarUtama($sorotanUtama) }}'); transition: opacity 0.5s ease-in-out;"></div>
     <div class="news-highlight-overlay"></div>
 
     <div class="news-highlight-wrapper">
         <div class="news-main-content">
-            <p class="news-author">Oleh Humas BNN Kota Banjarmasin</p>
-            <h1 id="news-main-title" class="news-title" style="transition: opacity 0.3s, transform 0.3s; transform: translateY(0);">RENCANA KERJA BNN KOTA BANJARMASIN<br>TAHUN 2026</h1>
-            <a href="#" class="btn-baca-selengkapnya">Baca Selengkapnya</a>
+            <p class="news-author">
+                Oleh
+                <a href="#" class="news-author-name" title="Profil penulis segera hadir">{{ $sorotanUtama->user?->name ?? 'Humas BNN Kota' }}</a>
+                in
+                <a href="{{ url('/unggulan') }}" class="news-unggulan-link">Unggulan</a>
+            </p>
+            <h1 id="news-main-title" class="news-title" style="transition: opacity 0.3s, transform 0.3s; transform: translateY(0);">{{ $sorotanUtama->title }}</h1>
+            <a id="news-main-link" href="{{ \App\Http\Controllers\BeritaController::detailUrl($sorotanUtama) }}" class="btn-baca-selengkapnya">Baca Selengkapnya</a>
         </div>
 
         <div class="news-bottom-row">
-            <div class="news-bottom-item active" data-bg="{{ asset('images/contents/Berita-1.jpeg') }}" data-title="RENCANA KERJA BNN KOTA BANJARMASIN<br>TAHUN 2026">
-                <p>RENCANA KERJA BNN KOTA BANJARMASIN<br>TAHUN 2026</p>
-                <div class="news-line"></div>
-            </div>
-            <div class="news-bottom-item" data-bg="{{ asset('images/contents/Berita-2.jpeg') }}" data-title="LAPORAN KINERJA INSTANSI<br>PEMERINTAH (LKIP) BNN KOTA<br>BANJARMASIN TAHUN 2025">
-                <p>LAPORAN KINERJA INSTANSI<br>PEMERINTAH (LKIP) BNN KOTA<br>BANJARMASIN TAHUN 2025</p>
-                <div class="news-line"></div>
-            </div>
-            <div class="news-bottom-item" data-bg="{{ asset('images/contents/Berita-3.jpeg') }}" data-title="RENPROJA BNN KOTA<br>BANJARMASIN 2025 – 2029">
-                <p>RENPROJA BNN KOTA<br>BANJARMASIN 2025 - 2029</p>
-                <div class="news-line"></div>
-            </div>
-            <div class="news-bottom-item" data-bg="{{ asset('images/contents/Berita-4.jpeg') }}" data-title="BERITA KEGIATAN BNN KOTA<br>BANJARMASIN TERBARU">
-                <p>BERITA KEGIATAN BNN KOTA<br>BANJARMASIN TERBARU</p>
-                <div class="news-line"></div>
-            </div>
+            @foreach($sorotan as $berita)
+                <div class="news-bottom-item {{ $loop->first ? 'active' : '' }}"
+                     data-bg="{{ \App\Http\Controllers\BeritaController::gambarUtama($berita) }}"
+                     data-title="{{ $berita->title }}"
+                     data-link="{{ \App\Http\Controllers\BeritaController::detailUrl($berita) }}"
+                     data-author="{{ $berita->user?->name ?? 'Humas BNN Kota' }}">
+                    <p>{{ $berita->title }}</p>
+                    <div class="news-line"></div>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>
+@endif
 
 <section class="news-page">
-    <div id="news-page-bg" class="news-page-bg" style="background-image: url('{{ asset('images/background/public/bg-newspaper-1300x700.jpg') }}');"></div>
+    <div id="news-page-bg" class="news-page-bg" style="background-image: url('{{ asset('images/background/public/bg-newspaper-1300x700.avif') }}');"></div>
     <div class="news-page-overlay"></div>
     <div class="news-page-container">
 
-        <!-- ARTIKEL SECTION -->
-        <div class="news-section">
-            <div class="news-section-header">
-                <h2>Artikel</h2>
-                <p>Artikel Badan Narkotika Nasional</p>
+        @forelse($newsSections ?? [] as $section)
+            <div class="news-section">
+                <div class="news-section-header">
+                    <h2>{{ $section['category']->name }}</h2>
+                    <p>{{ $section['category']->description ?: ($section['category']->name . ' Badan Narkotika Nasional') }}</p>
+                </div>
+                
+                {{-- 3 CARD BESAR TERBARU DARI KATEGORI INI --}}
+                @if($section['topPosts']->isNotEmpty())
+                    <div class="news-grid">
+                        @foreach($section['topPosts'] as $article)
+                            <div class="news-card">
+                                <a href="{{ \App\Http\Controllers\BeritaController::detailUrl($article) }}" class="post-link">
+                                    <div class="news-card-img">
+                                        <img src="{{ \App\Http\Controllers\BeritaController::gambarUtama($article) }}" alt="{{ $article->title }}">
+                                    </div>
+                                    <div class="news-card-content">
+                                        <span class="news-category">{{ $article->categories->first()?->name ?? $section['category']->name }}</span>
+                                        <h3 class="news-title">{{ $article->title }}</h3>
+                                    </div>
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+                
+                {{-- 6 CARD KECIL (REKOMENDASI BERITA LAINNYA) --}}
+                @if($section['bottomPosts']->isNotEmpty())
+                    <div class="news-small-grid">
+                        @foreach($section['bottomPosts'] as $article)
+                            <div class="news-small-item">
+                                <a href="{{ \App\Http\Controllers\BeritaController::detailUrl($article) }}" class="news-small-link">
+                                    <div class="news-small-img">
+                                        <img src="{{ \App\Http\Controllers\BeritaController::gambarUtama($article) }}" alt="{{ $article->title }}">
+                                    </div>
+                                    <div class="news-small-content">
+                                        <span class="news-small-category">{{ $article->categories->first()?->name ?? $section['category']->name }}</span>
+                                        <h4 class="news-small-title">{{ $article->title }}</h4>
+                                    </div>
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-            
-            <div class="news-grid">
-                <div class="news-card">
-                    <a href="#" class="post-link">
-                    <div class="news-card-img">
-                        <img src="{{ asset('images/artikel/artikel-1.jpg') }}" alt="Artikel">
-                    </div>
-                    <div class="news-card-content">
-                        <span class="news-category">Artikel</span>
-                        <h3 class="news-title">KEPALA BNN RI BERIKAN KULIAH UMUM DAN TEKEN MOU DI PKKMB UNIVERSITAS PANCASILA</h3>
-                    </div>
-                    </a>
-                </div>
-                <div class="news-card">
-                    <a href="#" class="post-link">
-                    <div class="news-card-img">
-                        <img src="{{ asset('images/artikel/artikel-2.jpg') }}" alt="Artikel">
-                    </div>
-                    <div class="news-card-content">
-                        <span class="news-category">Artikel</span>
-                        <h3 class="news-title">KEPALA BNN RI BERIKAN KULIAH UMUM DAN TEKEN MOU DI PKKMB UNIVERSITAS PANCASILA</h3>
-                    </div>
-                    </a>
-                </div>
-                <div class="news-card">
-                    <a href="#" class="post-link">
-                    <div class="news-card-img">
-                        <img src="{{ asset('images/artikel/artikel-3.jpg') }}" alt="Artikel">
-                    </div>
-                    <div class="news-card-content">
-                        <span class="news-category">Artikel</span>
-                        <h3 class="news-title">KEPALA BNN RI BERIKAN KULIAH UMUM DAN TEKEN MOU DI PKKMB UNIVERSITAS PANCASILA</h3>
-                    </div>
-                    </a>
-                </div>
-            </div>
-            
-            <!-- SMALL NEWS LIST (ARTIKEL) -->
-            <div class="news-small-grid">
-                <div class="news-small-item">
-                    <a href="#" class="news-small-link">
-                        <div class="news-small-img">
-                            <img src="{{ asset('images/artikel/artikel-1.jpg') }}" alt="News">
-                        </div>
-                        <div class="news-small-content">
-                            <span class="news-small-category">Berita Utama</span>
-                            <h4 class="news-small-title">GENERASI MUDA JAWA BARAT LAWAN NARKOBA MELALUI PASANGGIRI AGUNG KAWIH SINOM</h4>
-                        </div>
-                    </a>
-                </div>
-                <div class="news-small-item">
-                    <a href="#" class="news-small-link">
-                        <div class="news-small-img">
-                            <img src="{{ asset('images/artikel/artikel-2.jpg') }}" alt="News">
-                        </div>
-                        <div class="news-small-content">
-                            <span class="news-small-category">Unggulan</span>
-                            <h4 class="news-small-title">BNN DAN TNI AD PERKUAT SINERGI DALAM UPAYA P4GN</h4>
-                        </div>
-                    </a>
-                </div>
-                <div class="news-small-item">
-                    <a href="#" class="news-small-link">
-                        <div class="news-small-img">
-                            <img src="{{ asset('images/artikel/artikel-3.jpg') }}" alt="News">
-                        </div>
-                        <div class="news-small-content">
-                            <span class="news-small-category">Unggulan</span>
-                            <h4 class="news-small-title">KEPALA BNN RI AUDIENSI DENGAN KASAU, PERKUAT KOLABORASI P4GN</h4>
-                        </div>
-                    </a>
-                </div>
-                <div class="news-small-item">
-                    <a href="#" class="news-small-link">
-                        <div class="news-small-img">
-                            <img src="{{ asset('images/artikel/artikel-1.jpg') }}" alt="News">
-                        </div>
-                        <div class="news-small-content">
-                            <span class="news-small-category">Unggulan</span>
-                            <h4 class="news-small-title">KEPALA BNN RI HADIRI PELEPASAN KONTINGEN INDONESIA CYCLING MENUJU ASIAN GAMES 2026</h4>
-                        </div>
-                    </a>
-                </div>
-                <div class="news-small-item">
-                    <a href="#" class="news-small-link">
-                        <div class="news-small-img">
-                            <img src="{{ asset('images/artikel/artikel-2.jpg') }}" alt="News">
-                        </div>
-                        <div class="news-small-content">
-                            <span class="news-small-category">Unggulan</span>
-                            <h4 class="news-small-title">AUDIENSI BNN DAN ADKASI: KEPALA BNN RI AJAK DPRD KABUPATEN SE-INDONESIA BERSATU PERANGI NARKOTIKA</h4>
-                        </div>
-                    </a>
-                </div>
-                <div class="news-small-item">
-                    <a href="#" class="news-small-link">
-                        <div class="news-small-img">
-                            <img src="{{ asset('images/artikel/artikel-3.jpg') }}" alt="News">
-                        </div>
-                        <div class="news-small-content">
-                            <span class="news-small-category">Berita Utama</span>
-                            <h4 class="news-small-title">BNN TERIMA KUNJUNGAN SMPIT INSAN MANDIRI JAGAKARSA, EDUKASI PELAJAR TENTANG BAHAYA NARKOTIKA</h4>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- BERITA KEGIATAN SECTION -->
-        <div class="news-section">
-            <div class="news-section-header">
-                <h2>Berita Kegiatan</h2>
-                <p>Berita Kegiatan Badan Narkotika Nasional</p>
-            </div>
-            
-            <div class="news-grid">
-                <div class="news-card">
-                    <a href="#" class="post-link">
-                    <div class="news-card-img">
-                        <img src="{{ asset('images/contents/Berita-1.jpeg') }}" alt="Berita Kegiatan">
-                    </div>
-                    <div class="news-card-content">
-                        <span class="news-category">Berita Kegiatan</span>
-                        <h3 class="news-title">KEPALA BNN RI BERIKAN KULIAH UMUM DAN TEKEN MOU DI PKKMB UNIVERSITAS PANCASILA</h3>
-                    </div>
-                    </a>
-                </div>
-                <div class="news-card">
-                    <a href="#" class="post-link">
-                    <div class="news-card-img">
-                        <img src="{{ asset('images/contents/Berita-2.jpeg') }}" alt="Berita Kegiatan">
-                    </div>
-                    <div class="news-card-content">
-                        <span class="news-category">Berita Kegiatan</span>
-                        <h3 class="news-title">KEPALA BNN RI BERIKAN KULIAH UMUM DAN TEKEN MOU DI PKKMB UNIVERSITAS PANCASILA</h3>
-                    </div>
-                    </a>
-                </div>
-                <div class="news-card">
-                    <a href="#" class="post-link">
-                    <div class="news-card-img">
-                        <img src="{{ asset('images/contents/Berita-3.jpeg') }}" alt="Berita Kegiatan">
-                    </div>
-                    <div class="news-card-content">
-                        <span class="news-category">Berita Kegiatan</span>
-                        <h3 class="news-title">KEPALA BNN RI BERIKAN KULIAH UMUM DAN TEKEN MOU DI PKKMB UNIVERSITAS PANCASILA</h3>
-                    </div>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- SMALL NEWS LIST -->
-        <div class="news-small-grid">
-            <div class="news-small-item">
-                <a href="#" class="news-small-link">
-                    <div class="news-small-img">
-                        <img src="{{ asset('images/contents/Berita-1.jpeg') }}" alt="News">
-                    </div>
-                    <div class="news-small-content">
-                        <span class="news-small-category">Berita Utama</span>
-                        <h4 class="news-small-title">GENERASI MUDA JAWA BARAT LAWAN NARKOBA MELALUI PASANGGIRI AGUNG KAWIH SINOM</h4>
-                    </div>
-                </a>
-            </div>
-            <div class="news-small-item">
-                <a href="#" class="news-small-link">
-                    <div class="news-small-img">
-                        <img src="{{ asset('images/contents/Berita-2.jpeg') }}" alt="News">
-                    </div>
-                    <div class="news-small-content">
-                        <span class="news-small-category">Unggulan</span>
-                        <h4 class="news-small-title">BNN DAN TNI AD PERKUAT SINERGI DALAM UPAYA P4GN</h4>
-                    </div>
-                </a>
-            </div>
-            <div class="news-small-item">
-                <a href="#" class="news-small-link">
-                    <div class="news-small-img">
-                        <img src="{{ asset('images/contents/Berita-3.jpeg') }}" alt="News">
-                    </div>
-                    <div class="news-small-content">
-                        <span class="news-small-category">Unggulan</span>
-                        <h4 class="news-small-title">KEPALA BNN RI AUDIENSI DENGAN KASAU, PERKUAT KOLABORASI P4GN</h4>
-                    </div>
-                </a>
-            </div>
-            <div class="news-small-item">
-                <a href="#" class="news-small-link">
-                    <div class="news-small-img">
-                        <img src="{{ asset('images/contents/Berita-4.jpeg') }}" alt="News">
-                    </div>
-                    <div class="news-small-content">
-                        <span class="news-small-category">Unggulan</span>
-                        <h4 class="news-small-title">KEPALA BNN RI HADIRI PELEPASAN KONTINGEN INDONESIA CYCLING MENUJU ASIAN GAMES 2026</h4>
-                    </div>
-                </a>
-            </div>
-            <div class="news-small-item">
-                <a href="#" class="news-small-link">
-                    <div class="news-small-img">
-                        <img src="{{ asset('images/contents/Berita-1.jpeg') }}" alt="News">
-                    </div>
-                    <div class="news-small-content">
-                        <span class="news-small-category">Unggulan</span>
-                        <h4 class="news-small-title">AUDIENSI BNN DAN ADKASI: KEPALA BNN RI AJAK DPRD KABUPATEN SE-INDONESIA BERSATU PERANGI NARKOTIKA</h4>
-                    </div>
-                </a>
-            </div>
-            <div class="news-small-item">
-                <a href="#" class="news-small-link">
-                    <div class="news-small-img">
-                        <img src="{{ asset('images/contents/Berita-2.jpeg') }}" alt="News">
-                    </div>
-                    <div class="news-small-content">
-                        <span class="news-small-category">Berita Utama</span>
-                        <h4 class="news-small-title">BNN TERIMA KUNJUNGAN SMPIT INSAN MANDIRI JAGAKARSA, EDUKASI PELAJAR TENTANG BAHAYA NARKOTIKA</h4>
-                    </div>
-                </a>
-            </div>
-        </div>
+        @empty
+        @endforelse
     </div>
 </section>
 

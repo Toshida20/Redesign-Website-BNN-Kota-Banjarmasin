@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\OtpService;
+use App\Support\Password;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
@@ -36,9 +36,9 @@ class LoginController extends Controller
 
         $remember = $request->boolean('remember');
 
-        $user = User::where('email', $credentials['email'])->first();
+        $user = User::with('role')->whereRaw('LOWER(email) = ?', [strtolower($credentials['email'])])->first();
 
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+        if (!$user || $user->isStaff() || !Password::check($credentials['password'], $user->password)) {
             return back()->withInput($request->only('email', 'password'))->withErrors([
                 'email' => 'Email atau password salah. Silakan coba lagi.',
             ]);
@@ -62,21 +62,15 @@ class LoginController extends Controller
         Auth::login($user, $remember);
         $request->session()->regenerate();
 
-        $roleName = strtolower($user->role->name ?? '');
-
-        if ($roleName === 'admin') {
-            return redirect()->route('admin.dashboard');
-        } elseif ($roleName === 'editor') {
-            return redirect()->route('editor.dashboard');
-        } elseif ($roleName === 'author') {
-            return redirect()->route('author.dashboard');
-        }
-
         return redirect()->intended('/')->with('status', 'Selamat datang kembali, ' . $user->name . '!');
     }
 
     public function logout(Request $request)
     {
+        if (Auth::check()) {
+            \App\Models\ContentNotificationRead::markAllAsSeen(Auth::user());
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

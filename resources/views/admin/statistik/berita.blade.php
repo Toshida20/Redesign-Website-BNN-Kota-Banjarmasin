@@ -1,17 +1,9 @@
 @extends('layouts.admin')
 
-@section('title', 'Statistik Berita Satuan Kerja - BNN Kota Banjarmasin')
+@section('title', 'Unggahan - BNN Kota Banjarmasin')
 
 @section('content')
 <div class="admin-page-container">
-
-    @if(session('success'))
-        <div class="admin-alert admin-alert-success mb-3">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>{{ session('success') }}</span>
-            <button type="button" class="admin-alert-close">&times;</button>
-        </div>
-    @endif
 
     <div class="admin-header-controls">
         <form action="{{ route('admin.statistik.berita') }}" method="GET" id="filter-statistik-form" class="w-100">
@@ -20,7 +12,7 @@
             <input type="hidden" name="sort_by" id="sort-by-input" value="{{ $sortBy }}">
 
             <div class="admin-controls-top-row">
-                <h1 class="admin-page-heading">Statistik Berita Satuan Kerja</h1>
+                <h1 class="admin-page-heading">Unggahan</h1>
 
                 <div class="admin-search-wrapper">
                     <input type="text" 
@@ -38,23 +30,40 @@
 
             <div class="admin-controls-bottom-row">
                 <div class="admin-filters-group">
-                
+
+                    <div class="admin-select-wrapper">
+                        <select name="jenis" id="jenis-select" class="admin-select">
+                            <option value="semua" {{ ($selectedJenis ?? 'semua') === 'semua' ? 'selected' : '' }}>Semua Jenis</option>
+                            <option value="berita" {{ ($selectedJenis ?? '') === 'berita' ? 'selected' : '' }}>Berita</option>
+                            <option value="video" {{ ($selectedJenis ?? '') === 'video' ? 'selected' : '' }}>Video</option>
+                            <option value="laporan" {{ ($selectedJenis ?? '') === 'laporan' ? 'selected' : '' }}>Laporan</option>
+                        </select>
+                    </div>
+
                     <div class="admin-select-wrapper">
                         <select name="kategori" id="kategori-select" class="admin-select">
-                            <option value="Unggulan" {{ $selectedKategori === 'Unggulan' ? 'selected' : '' }}>Unggulan</option>
-                            <option value="Semua Kategori" {{ $selectedKategori === 'Semua Kategori' ? 'selected' : '' }}>Semua Kategori</option>
-                            <option value="Berita Utama" {{ $selectedKategori === 'Berita Utama' ? 'selected' : '' }}>Berita Utama</option>
-                            <option value="Berita Kegiatan" {{ $selectedKategori === 'Berita Kegiatan' ? 'selected' : '' }}>Berita Kegiatan</option>
-                            @foreach($categories as $cat)
-                                @if(!in_array($cat->name, ['Berita Utama', 'Berita Kegiatan']))
+                            @if(($selectedJenis ?? 'semua') === 'laporan')
+                                <option value="Semua Kategori" {{ $selectedKategori === 'Semua Kategori' ? 'selected' : '' }}>Semua Kategori</option>
+                                @foreach($laporanCategories as $cat)
                                     <option value="{{ $cat->slug }}" {{ $selectedKategori === $cat->slug ? 'selected' : '' }}>{{ $cat->name }}</option>
-                                @endif
-                            @endforeach
+                                @endforeach
+                            @else
+                                <option value="Unggulan" {{ $selectedKategori === 'Unggulan' ? 'selected' : '' }}>Unggulan</option>
+                                <option value="Semua Kategori" {{ $selectedKategori === 'Semua Kategori' ? 'selected' : '' }}>Semua Kategori</option>
+                                <option value="Berita Utama" {{ $selectedKategori === 'Berita Utama' ? 'selected' : '' }}>Berita Utama</option>
+                                <option value="Berita Kegiatan" {{ $selectedKategori === 'Berita Kegiatan' ? 'selected' : '' }}>Berita Kegiatan</option>
+                                @foreach($categories as $cat)
+                                    @if(!in_array($cat->name, ['Berita Utama', 'Berita Kegiatan']))
+                                        <option value="{{ $cat->slug }}" {{ $selectedKategori === $cat->slug ? 'selected' : '' }}>{{ $cat->name }}</option>
+                                    @endif
+                                @endforeach
+                            @endif
                         </select>
                     </div>
 
                     <div class="admin-select-wrapper">
                         <select name="bulan" id="bulan-select" class="admin-select">
+                            <option value="0" {{ $selectedBulan === 0 ? 'selected' : '' }}>Semua Bulan</option>
                             @foreach($bulanList as $num => $namaBulan)
                                 <option value="{{ $num }}" {{ $selectedBulan === $num ? 'selected' : '' }}>{{ $namaBulan }}</option>
                             @endforeach
@@ -74,16 +83,20 @@
                     </button>
                 </div>
 
-                {{-- Pagination Controls (Kanan Atas) Sesuai Mockup --}}
-                <div class="admin-pagination-group">
-                    <a href="{{ $articles->url(1) }}" class="admin-page-nav-btn {{ $articles->onFirstPage() ? 'disabled' : '' }}" title="Halaman Pertama">&laquo;</a>
-                    <a href="{{ $articles->previousPageUrl() ?? 'javascript:void(0)' }}" class="admin-page-nav-btn {{ $articles->onFirstPage() ? 'disabled' : '' }}" title="Halaman Sebelumnya">&lsaquo;</a>
-                    
-                    <div class="admin-page-current-box">{{ $articles->currentPage() }}</div>
-                    <span class="admin-page-total-label">dari {{ max(1, $articles->lastPage()) }}</span>
+                {{-- Paginasi standar author --}}
+                <div class="author-pagination-wrapper">
+                    <span class="author-page-count">{{ $articles->total() }} Unggahan</span>
 
-                    <a href="{{ $articles->nextPageUrl() ?? 'javascript:void(0)' }}" class="admin-page-nav-btn {{ !$articles->hasMorePages() ? 'disabled' : '' }}" title="Halaman Selanjutnya">&rsaquo;</a>
-                    <a href="{{ $articles->url($articles->lastPage()) }}" class="admin-page-nav-btn {{ !$articles->hasMorePages() ? 'disabled' : '' }}" title="Halaman Terakhir">&raquo;</a>
+                    <a href="{{ $articles->onFirstPage() ? 'javascript:void(0)' : $articles->url(1) }}" class="author-page-btn {{ $articles->onFirstPage() ? 'disabled' : '' }}" title="Halaman Pertama">&laquo;</a>
+                    <a href="{{ $articles->previousPageUrl() ?? 'javascript:void(0)' }}" class="author-page-btn {{ $articles->onFirstPage() ? 'disabled' : '' }}" title="Halaman Sebelumnya">&lsaquo;</a>
+
+                    <span class="author-page-indicator">
+                        <input type="text" value="{{ $articles->currentPage() }}" class="author-page-num" readonly>
+                        <span class="author-page-total">dari {{ max(1, $articles->lastPage()) }}</span>
+                    </span>
+
+                    <a href="{{ $articles->nextPageUrl() ?? 'javascript:void(0)' }}" class="author-page-btn {{ !$articles->hasMorePages() ? 'disabled' : '' }}" title="Halaman Selanjutnya">&rsaquo;</a>
+                    <a href="{{ $articles->hasMorePages() ? $articles->url($articles->lastPage()) : 'javascript:void(0)' }}" class="author-page-btn {{ !$articles->hasMorePages() ? 'disabled' : '' }}" title="Halaman Terakhir">&raquo;</a>
                 </div>
             </div>
         </form>
@@ -97,98 +110,84 @@
                     <thead>
                         <tr>
                             <th class="col-stat-judul">Judul Berita</th>
-                            <th class="col-stat-author">
-                                <div class="th-sort-wrapper" id="sortAuthorWrapper" title="Urutkan berdasarkan Pengunggah">
-                                    <span class="th-sort-label">Diunggah Oleh</span>
-                                    <div class="sort-arrows-group">
-                                        <button type="button" 
-                                                class="sort-arrow-btn sort-arrow-up {{ $sortBy === 'author' && $sortOrder === 'asc' ? 'active' : '' }}" 
-                                                data-sort-by="author"
-                                                data-sort-order="asc">&#9650;</button>
-                                        <button type="button" 
-                                                class="sort-arrow-btn sort-arrow-down {{ $sortBy === 'author' && $sortOrder === 'desc' ? 'active' : '' }}" 
-                                                data-sort-by="author"
-                                                data-sort-order="desc">&#9660;</button>
-                                    </div>
-                                </div>
-                            </th>
+                            <th class="col-stat-author">Diunggah Oleh</th>
+                            <th class="col-stat-comments">Tanggapan</th>
                             <th class="col-stat-views">Jumlah Pembaca</th>
                             <th class="col-stat-date">
                                 <div class="th-sort-wrapper" id="sortDateWrapper" title="Urutkan berdasarkan Tanggal">
                                     <span class="th-sort-label">Dibuat sejak</span>
                                     <div class="sort-arrows-group">
-                                        <button type="button" 
-                                                class="sort-arrow-btn sort-arrow-up {{ $sortBy === 'created_at' && $sortOrder === 'asc' ? 'active' : '' }}" 
+                                        <button type="button"
+                                                class="sort-arrow-btn sort-arrow-up {{ $sortBy === 'created_at' && $sortOrder === 'asc' ? 'active' : '' }}"
                                                 data-sort-by="created_at"
                                                 data-sort-order="asc">&#9650;</button>
-                                        <button type="button" 
-                                                class="sort-arrow-btn sort-arrow-down {{ $sortBy === 'created_at' && $sortOrder === 'desc' ? 'active' : '' }}" 
+                                        <button type="button"
+                                                class="sort-arrow-btn sort-arrow-down {{ $sortBy === 'created_at' && $sortOrder === 'desc' ? 'active' : '' }}"
                                                 data-sort-by="created_at"
                                                 data-sort-order="desc">&#9660;</button>
                                     </div>
                                 </div>
                             </th>
-                            <th class="col-stat-aksi">Aksi</th>
-                            <th class="col-stat-tanggapan">Tanggapan</th>
                         </tr>
                     </thead>
                     <tbody id="tableBodyContent">
-                        @php $rowIndex = 0; @endphp
                         @forelse($articles as $article)
-                            <tr class="{{ $rowIndex % 2 === 0 ? 'row-odd' : 'row-even' }}" data-timestamp="{{ $article->raw_timestamp ?? 0 }}">
+                            @php
+                                $isLaporan = $article instanceof \App\Models\ReportBirokrasi;
+                                $tanggapanCount = $isLaporan ? $article->tanggapan->count() : $article->comments->count();
+                                $detailUrl = $isLaporan
+                                    ? route('birokrasi.detail', ['kategori' => $article->kategoris->first()?->kategori ?? 'road-map', 'slug' => $article->slug])
+                                    : \App\Http\Controllers\BeritaController::detailUrl($article);
+                            @endphp
+                            <tr data-timestamp="{{ $article->raw_timestamp ?? 0 }}">
                                 <td class="cell-stat-judul">
-                                    <span class="article-title-link">
-                                        {{ strtoupper($article->title) }}
-                                    </span>
+                                    <div class="author-title-block">
+                                        @include('layouts.partials.notification-badges', ['item' => $article])
+                                        <div class="author-title-row">
+                                            <a href="{{ $detailUrl }}{{ $isLaporan ? '?lihat=1' : '' }}" class="article-title-link">
+                                                {{ $article->title }}
+                                            </a>
+                                        </div>
+                                        <div class="author-row-actions">
+                                            @if($isLaporan)
+                                                <a href="{{ $detailUrl }}?lihat=1">Lihat</a>
+                                                <span class="author-row-action-sep">|</span>
+                                                <a href="{{ route('admin.statistik.laporan.tanggapan', $article->id) }}">Lihat Tanggapan</a>
+                                                <span class="author-row-action-sep">|</span>
+                                                <button type="button"
+                                                        class="btn-delete-berita action-danger"
+                                                        data-article-id="{{ $article->id }}"
+                                                        data-article-title="{{ $article->title }}"
+                                                        data-delete-url="{{ route('admin.statistik.laporan.destroy', $article->id) }}"
+                                                        data-delete-label="Laporan">Hapus Laporan</button>
+                                            @else
+                                                <a href="{{ $detailUrl }}?lihat=1">Lihat</a>
+                                                <span class="author-row-action-sep">|</span>
+                                                <a href="{{ route('admin.statistik.berita.tanggapan', $article->id) }}">Lihat Tanggapan</a>
+                                                <span class="author-row-action-sep">|</span>
+                                                <button type="button"
+                                                        class="btn-delete-berita action-danger"
+                                                        data-article-id="{{ $article->id }}"
+                                                        data-article-title="{{ $article->title }}"
+                                                        data-delete-url="{{ route('admin.statistik.berita.destroy', $article->id) }}"
+                                                        data-delete-label="Berita">Hapus Berita</button>
+                                            @endif
+                                        </div>
+                                    </div>
                                 </td>
-                                <td class="cell-stat-author">{{ $article->user->email ?? 'authorbnnk1@gmail.com' }}</td>
-                                <td class="cell-stat-views">{{ $article->views_count }}</td>
+                                <td class="cell-stat-author">{{ $article->user->name ?? 'Tidak diketahui' }}</td>
+                                <td class="cell-stat-comments">{{ $tanggapanCount }}</td>
+                                <td class="cell-stat-views">{{ $article->views_count ?? 0 }}</td>
                                 <td class="cell-stat-date">{{ $article->formatted_created_at }}</td>
-                                <td class="cell-stat-aksi">
-                                    <button type="button" 
-                                            class="admin-action-btn btn-edit btn-edit-berita" 
-                                            title="Edit Berita"
-                                            data-article-id="{{ $article->id }}"
-                                            data-article-title="{{ $article->title }}">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </button>
-                                    <button type="button" 
-                                            class="admin-action-btn btn-delete btn-delete-berita" 
-                                            title="Hapus Berita"
-                                            data-article-id="{{ $article->id }}"
-                                            data-article-title="{{ $article->title }}">
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
-                                </td>
-                                <td class="cell-stat-tanggapan">
-                                    <a href="{{ route('admin.statistik.berita.tanggapan', $article->id) }}" 
-                                       class="admin-action-btn btn-tanggapan" 
-                                       title="Lihat Tanggapan">
-                                        <i class="fa-solid fa-eye"></i>
-                                    </a>
-                                </td>
                             </tr>
-                            @php $rowIndex++; @endphp
                         @empty
-                            <tr class="row-odd">
-                                <td colspan="6" class="text-center py-4 text-muted">
-                                    Tidak ada data berita yang cocok dengan kriteria pencarian / filter.
+                            <tr>
+                                <td colspan="5" class="author-empty-cell">
+                                    <i class="fa-regular fa-newspaper"></i>
+                                    <span>Tidak ada data berita yang cocok dengan kriteria pencarian / filter.</span>
                                 </td>
                             </tr>
-                            @php $rowIndex++; @endphp
                         @endforelse
-
-                        {{-- Baris Filler Zebra Striping untuk Menjaga Kerapian Tampilan (Total 8 Baris Sesuai Mockup) --}}
-                        @for($i = $rowIndex; $i < max(8, $rowIndex + 4); $i++)
-                            <tr class="filler-row {{ $i % 2 === 0 ? 'row-odd' : 'row-even' }}">
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                            </tr>
-                        @endfor
                     </tbody>
                 </table>
             </div>
@@ -203,15 +202,6 @@
             </div>
         </div>
 
-        {{-- Custom Horizontal Scrollpad (Bawah) --}}
-        <div class="admin-table-hscrollpad" id="adminHScrollpad">
-            <button type="button" class="hscrollpad-arrow-btn hscrollpad-arrow-left" id="scrollLeftBtn" title="Geser ke Kiri">&#9664;</button>
-            <div class="hscrollpad-track" id="hscrollpadTrack">
-                <div class="hscrollpad-thumb" id="hscrollpadThumb"></div>
-            </div>
-            <button type="button" class="hscrollpad-arrow-btn hscrollpad-arrow-right" id="scrollRightBtn" title="Geser ke Kanan">&#9654;</button>
-            <div class="hscrollpad-corner"></div>
-        </div>
     </div>
 
 </div>
@@ -246,7 +236,7 @@
 <div id="modalHapusBerita" class="admin-modal-backdrop" style="display: none;">
     <div class="admin-modal-card admin-modal-card-sm">
         <div class="admin-modal-header border-0 pb-0">
-            <h3 class="admin-modal-title text-danger">
+            <h3 class="admin-modal-title text-danger" id="modalHapusBeritaTitle">
                 <i class="fa-solid fa-triangle-exclamation me-2"></i> Hapus Berita
             </h3>
             <button type="button" class="admin-modal-close-btn" data-modal-close="modalHapusBerita">&times;</button>
@@ -256,17 +246,64 @@
             @csrf
             @method('DELETE')
             <div class="admin-modal-body py-3">
-                <p class="text-secondary mb-1">Apakah Anda yakin ingin menghapus berita berikut?</p>
-                <p class="fw-bold text-dark fs-6 mb-0" id="hapus_article_title">-</p>
-                <p class="text-muted small mt-2 mb-0">Tindakan ini tidak dapat dibatalkan.</p>
+                <p class="text-secondary mb-0" id="modalHapusBeritaDesc">Apakah Anda yakin ingin menghapus berita berikut?</p>
             </div>
 
             <div class="admin-modal-footer">
                 <button type="button" class="admin-modal-btn btn-secondary" data-modal-close="modalHapusBerita">Batal</button>
-                <button type="submit" class="admin-modal-btn btn-primary-red">Ya, Hapus Berita</button>
+                <button type="submit" class="admin-modal-btn btn-primary-red">Ya</button>
             </div>
         </form>
     </div>
 </div>
+
+@php
+    $adminKontenOptions = collect([
+        ['value' => 'Unggulan', 'label' => 'Unggulan'],
+        ['value' => 'Semua Kategori', 'label' => 'Semua Kategori'],
+        ['value' => 'Berita Utama', 'label' => 'Berita Utama'],
+        ['value' => 'Berita Kegiatan', 'label' => 'Berita Kegiatan'],
+    ])->merge(
+        $categories
+            ->reject(fn ($c) => in_array($c->name, ['Berita Utama', 'Berita Kegiatan'], true))
+            ->map(fn ($c) => ['value' => (string) $c->slug, 'label' => $c->name])
+    )->values();
+
+    $adminLaporanOptions = collect([
+        ['value' => 'Semua Kategori', 'label' => 'Semua Kategori'],
+    ])->merge(
+        $laporanCategories->map(fn ($c) => ['value' => (string) $c->slug, 'label' => $c->name])
+    )->values();
+@endphp
+
+<script>
+    (function() {
+        const jenisSelect = document.getElementById('jenis-select');
+        const kategoriSelect = document.getElementById('kategori-select');
+        if (!jenisSelect || !kategoriSelect) return;
+
+        const kontenOptions = {{ \Illuminate\Support\Js::from($adminKontenOptions) }};
+        const laporanOptions = {{ \Illuminate\Support\Js::from($adminLaporanOptions) }};
+
+        function rebuildKategoriOptions(jenisValue) {
+            const list = jenisValue === 'laporan' ? laporanOptions : kontenOptions;
+            kategoriSelect.innerHTML = '';
+
+            list.forEach(function(item) {
+                const opt = document.createElement('option');
+                opt.value = item.value;
+                opt.textContent = item.label;
+                if (item.value === 'Semua Kategori') {
+                    opt.selected = true;
+                }
+                kategoriSelect.appendChild(opt);
+            });
+        }
+
+        jenisSelect.addEventListener('change', function() {
+            rebuildKategoriOptions(this.value);
+        });
+    })();
+</script>
 
 @endsection
